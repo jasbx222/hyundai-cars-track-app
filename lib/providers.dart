@@ -1,0 +1,22 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'core/api/api_client.dart';
+import 'core/auth/session_store.dart';
+import 'core/config.dart';
+import 'core/files/files_api.dart';
+import 'features/auth/auth_api.dart';
+import 'features/auth/auth_controller.dart';
+import 'features/dealer/dealer_api.dart';
+import 'features/notifications/notifications_api.dart';
+
+/// Where the parts of the app are put together. Tests replace what they need here.
+final sessionStoreProvider = Provider<SessionStore>((ref) => const SecureSessionStore());
+final apiClientProvider = Provider((ref) => ApiClient(Dio(BaseOptions(baseUrl: AppConfig.apiUrl)), ref.watch(sessionStoreProvider)));
+
+final authApiProvider = Provider((ref) => AuthApi(ref.watch(apiClientProvider)));
+final filesApiProvider = Provider((ref) => FilesApi(ref.watch(apiClientProvider)));
+final dealerApiProvider = Provider((ref) => DealerApi(ref.watch(apiClientProvider)));
+final notificationsApiProvider = Provider((ref) => NotificationsApi(ref.watch(apiClientProvider)));
+
+final authControllerProvider = NotifierProvider<AuthController, AuthState>(AuthController.new);

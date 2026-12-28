@@ -20,8 +20,10 @@ flutter run --dart-define=API_URL=http://10.0.2.2:5104
 `API_URL` عنوان السيرفر بدون ‎`/api/v1`. نسخة الإصدار ما تشتغل إلا مع عنوان `https`، حتى ما تنتقل كلمات المرور وصور الهويات بدون تشفير:
 
 ```bash
-flutter build apk --release --dart-define=API_URL=https://server.example
+flutter build apk --release --split-per-abi --dart-define=API_URL=https://server.example
 ```
+
+النسخة الناتجة موقّعة بمفتاح تجربة. النشر بالمتجر يحتاج مفتاح الشركة، وينحفظ خارج المستودع.
 
 رقم التطبيق `iq.hyundai.hyundai_track`، وما يتغير بعد أول نشر بالمتجر، فلازم ينحسم قبله.
 
@@ -84,3 +86,5 @@ flutter test
 ## التراخيص
 
 خط IBM Plex Sans Arabic برخصة SIL OFL، ونصها بـ `assets/fonts/OFL.txt`. شعار هيونداي وصور السيارات ملك أصحابها.
+
+مسح الشاصي على Android يستعمل Google ML Kit داخل الهاتف. الصور ما تطلع منه، لكن المكتبة ترسل لـ Google معلومات تقنية عن الاستعمال، ولازم تنذكر بصفحة خصوصية البيانات بالمتجر.

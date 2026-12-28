@@ -22,7 +22,7 @@ class AsyncView<T> extends StatelessWidget {
 
 /// A list that reads the next page when the person gets near its end.
 class PagedList<T> extends StatefulWidget {
-  const PagedList({super.key, required this.load, required Widget Function(T item) this.itemBuilder, required this.empty, this.header = const [], this.onRefresh})
+  const PagedList({super.key, required this.load, required Widget Function(T item) this.itemBuilder, required this.empty, this.header = const [], this.footer, this.onRefresh})
       : groupOf = null,
         groupBuilder = null;
 
@@ -34,6 +34,7 @@ class PagedList<T> extends StatefulWidget {
     required Widget Function(List<T> items) this.groupBuilder,
     required this.empty,
     this.header = const [],
+    this.footer,
     this.onRefresh,
   }) : itemBuilder = null;
 
@@ -43,6 +44,9 @@ class PagedList<T> extends StatefulWidget {
   final Widget Function(List<T> items)? groupBuilder;
   final Widget empty;
   final List<Widget> header;
+
+  /// Shown after the last item, with the number of items.
+  final Widget Function(int count)? footer;
 
   /// Runs with a pull to refresh, for what the page shows next to the list.
   final VoidCallback? onRefresh;
@@ -126,7 +130,7 @@ class _PagedListState<T> extends State<PagedList<T>> {
               WidgetsBinding.instance.addPostFrameCallback((_) => _loadMore());
               return const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator()));
             }
-            return _items.isEmpty ? widget.empty : const SizedBox.shrink();
+            return _items.isEmpty ? widget.empty : widget.footer?.call(_items.length) ?? const SizedBox.shrink();
           },
         ),
       );

@@ -14,7 +14,7 @@ import '../../../models/car.dart';
 import '../../../models/enums.dart';
 import '../../../providers.dart';
 import '../dealer_api.dart';
-import 'cars_page.dart';
+import '../../../core/widgets/search_field.dart';
 
 /// Picks one of the cars at the dealer, to sell it or to send it back.
 class PickCarPage extends ConsumerStatefulWidget {
@@ -43,7 +43,7 @@ class _PickCarPageState extends ConsumerState<PickCarPage> {
           key: ValueKey((_search, ref.watch(dataVersionProvider))),
           load: (page) => ref.read(dealerApiProvider).cars(CarTab.held, page: page, pageSize: 20, search: _search),
           header: [
-            ChassisSearch(
+            SearchField(
                 onSearch: (text) => setState(() {
                       _search = text;
                       _picked = null;

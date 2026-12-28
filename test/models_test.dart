@@ -29,6 +29,7 @@ void main() {
         Movement.fromJson({'typeName': 'حركة', 'from': from, 'to': to, 'occurredAtUtc': '2026-12-28T10:00:00Z', 'actorName': 'أمين'});
     expect(movement('المخزن', 'المعرض').route, 'المخزن ← المعرض');
     expect(movement('المعرض', 'المعرض').route, 'المعرض');
+    expect(movement('—', 'المخزن').route, 'المخزن');
   });
 
   test('the first day is called today', () {

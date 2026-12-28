@@ -7,6 +7,7 @@ import 'app_button.dart';
 import 'app_field.dart';
 import 'app_icon.dart';
 import 'app_page.dart';
+import 'photo_strip.dart';
 
 /// A field that opens a list to pick from.
 class PickerField<T> extends StatefulWidget {
@@ -140,6 +141,7 @@ class PhotoTile extends StatelessWidget {
     this.height = 80,
     this.icon = AppIcon.image,
     this.cardFrame = false,
+    this.showPhoto = false,
     bool? done,
   }) : done = done ?? photo != null;
 
@@ -153,20 +155,24 @@ class PhotoTile extends StatelessWidget {
   final AppIcon icon;
   final bool cardFrame;
 
+  /// Shows the photo itself in the tile, not only that it was taken.
+  final bool showPhoto;
+
   /// Also true for a photo that the server already has.
   final bool done;
 
   @override
   Widget build(BuildContext context) {
+    final preview = showPhoto ? photo : null;
     return Semantics(
       button: true,
       label: done ? '$label، تم التصوير' : 'تصوير $label',
       excludeSemantics: true,
       child: Material(
-        color: done ? Tone.success.fill : AppColors.card,
+        color: preview != null ? AppColors.inset : (done ? Tone.success.fill : AppColors.card),
         shape: RoundedRectangleBorder(
           borderRadius: const BorderRadius.all(AppRadius.control),
-          side: BorderSide(color: done ? Tone.success.rim : Tone.info.rim),
+          side: BorderSide(color: preview != null ? AppColors.inset : (done ? Tone.success.rim : Tone.info.rim)),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -177,8 +183,19 @@ class PhotoTile extends StatelessWidget {
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: height),
             child: Column(mainAxisAlignment: MainAxisAlignment.center, spacing: 4, children: [
-              AppIconView(done ? AppIcon.checkCircle : icon, size: 22, color: done ? Tone.success.text : AppColors.highlight),
-              Text(label, textAlign: TextAlign.center, style: AppText.caption.on(AppColors.fg)),
+              if (preview != null) ...[
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+                  child: SizedBox(height: height - 40, width: double.infinity, child: TakenPhoto(preview, key: ObjectKey(preview))),
+                ),
+                Row(mainAxisAlignment: MainAxisAlignment.center, spacing: 6, children: [
+                  AppIconView(AppIcon.checkCircle, size: 14, color: Tone.success.text),
+                  Text(label, style: AppText.caption.on(AppColors.fg)),
+                ]),
+              ] else ...[
+                AppIconView(done ? AppIcon.checkCircle : icon, size: 22, color: done ? Tone.success.text : AppColors.highlight),
+                Text(showPhoto ? 'صوّر $label' : label, textAlign: TextAlign.center, style: AppText.caption.on(AppColors.fg)),
+              ],
             ]),
           ),
         ),

@@ -7,7 +7,7 @@ import '../theme/app_theme.dart';
 enum AppIcon {
   arrowLeft, arrowRight, barcode, box, buildingOffice, calendar, call, cashWallet, category, checkCircle, checkmark, chevronDown, chevronLeft,
   clipboardTasks, closeX, cloudUpload, danger, discount, document, download, edit, filter, home, image, infoCircle, iphone, location, lock,
-  navLogout, notification, offline, plusOnly, receipt, refreshRight, scan, search, share, shieldDone, show, store, swap, timeCircle, user, video,
+  navLogout, notification, offline, plusOnly, receipt, refreshRight, scan, search, share, shieldDone, show, store, swap, timeCircle, upload, user, video,
   walletIncome, warehouse;
 
   String get asset => 'assets/icons/$name.svg';

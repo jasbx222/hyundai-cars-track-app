@@ -55,3 +55,20 @@ String latinDigits(String text) => text.replaceAllMapped(RegExp('[٠-٩۰-۹]'),
 
 /// The last six characters, for the short lines of the lists.
 String tail(String chassis) => chassis.length <= 6 ? chassis : chassis.substring(chassis.length - 6);
+
+const _months = [
+  'كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول', //
+];
+
+/// "كانون الأول", with the year when it is not this one.
+String monthName(DateTime utc, [DateTime? now]) {
+  final date = baghdad(utc);
+  final name = _months[date.month - 1];
+  return date.year == todayInBaghdad(now).year ? name : '$name ${date.year}';
+}
+
+String tripCount(int count) => countOf(count, one: 'نقلة واحدة', two: 'نقلتان', few: 'نقلات', many: 'نقلة');
+String resultCount(int count) => countOf(count, one: 'نتيجة واحدة', two: 'نتيجتان', few: 'نتائج', many: 'نتيجة');
+
+/// "توسان 2026" or "توسان 2026 وسيارتان معها", for a trip of [count] cars.
+String withOthers(String car, int count) => switch (count) { < 2 => car, 2 => '$car وسيارة معها', _ => '$car و${carCount(count - 1)} معها' };

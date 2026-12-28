@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/format.dart';
+import '../../../core/navigation/navigation.dart';
 import '../../../core/refresh.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_button.dart';
@@ -12,11 +12,11 @@ import '../../../core/widgets/car_widgets.dart';
 import '../../../core/widgets/dialogs.dart';
 import '../../../core/widgets/loading.dart';
 import '../../../core/widgets/surfaces.dart';
-import '../../../models/dealer.dart';
 import '../../../models/enums.dart';
 import '../../../providers.dart';
-import '../cars/car_details_page.dart';
 import '../dealer_providers.dart';
+import '../../../core/widgets/photo_grid.dart';
+import '../../../models/car_return.dart';
 
 class ReturnsPage extends ConsumerWidget {
   const ReturnsPage({super.key});
@@ -24,7 +24,7 @@ class ReturnsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => AppPage(
         title: 'طلبات الإرجاع',
-        bottom: [AppButton('طلب إرجاع جديد', icon: AppIcon.plusOnly, onPressed: () async => context.push('/returns/pick'))],
+        bottom: [AppButton('طلب إرجاع جديد', icon: AppIcon.plusOnly, onPressed: () async => context.open('/returns/pick'))],
         body: PagedList<CarReturn>(
           key: ValueKey(ref.watch(dataVersionProvider)),
           load: (page) => ref.read(dealerApiProvider).returns(page: page),
@@ -51,7 +51,7 @@ class _ReturnCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final (label, tone) = returnBadge(item.status);
     return AppCard(
-      onTap: () => context.push('/returns/${item.id}'),
+      onTap: () => context.open('/returns/${item.id}'),
       child: Column(spacing: 8, children: [
         Row(spacing: 12, children: [
           CarPictureBox(item.model),

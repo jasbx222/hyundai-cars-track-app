@@ -1,12 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/format.dart';
+import '../../../core/navigation/navigation.dart';
 import '../../../core/refresh.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_button.dart';
-import '../../../core/widgets/app_field.dart';
 import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/app_page.dart';
 import '../../../core/widgets/car_widgets.dart';
@@ -18,6 +17,7 @@ import '../../../models/enums.dart';
 import '../../../providers.dart';
 import '../dealer_api.dart';
 import '../dealer_providers.dart';
+import '../../../core/widgets/search_field.dart';
 
 class CarsPage extends ConsumerStatefulWidget {
   const CarsPage({super.key});
@@ -52,7 +52,7 @@ class _CarsPageState extends ConsumerState<CarsPage> {
         load: (page) => ref.read(dealerApiProvider).cars(_tab, page: page, search: _search),
         onRefresh: () => ref.invalidate(carCountsProvider),
         header: [
-          if (_searching) ChassisSearch(key: const ValueKey('search'), initial: _search, onSearch: (text) => setState(() => _search = text)),
+          if (_searching) SearchField(key: const ValueKey('search'), initial: _search, onSearch: (text) => setState(() => _search = text)),
           SegmentedTabs(
             items: [
               (value: CarTab.held, label: 'لديّ', count: counts?.held),
@@ -93,39 +93,6 @@ class ConsignmentNotice extends StatelessWidget {
       const Notice('سيارات الأمانة', body: 'تبقى ملك الشركة وتُحاسَب عند البيع فقط', tone: Tone.info, icon: AppIcon.infoCircle);
 }
 
-class ChassisSearch extends StatefulWidget {
-  const ChassisSearch({super.key, required this.onSearch, this.initial = ''});
-
-  final ValueChanged<String> onSearch;
-  final String initial;
-
-  @override
-  State<ChassisSearch> createState() => _ChassisSearchState();
-}
-
-class _ChassisSearchState extends State<ChassisSearch> {
-  late final _text = TextEditingController(text: widget.initial);
-
-  @override
-  void dispose() {
-    _text.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => AppField(
-        label: 'بحث',
-        hint: 'رقم الشاصي أو آخر 7 خانات',
-        controller: _text,
-        icon: AppIcon.search,
-        iconLabel: 'بحث',
-        onIcon: () => widget.onSearch(_text.text.trim()),
-        action: TextInputAction.search,
-        maxLength: 50,
-        onSubmitted: (text) => widget.onSearch(text.trim()),
-      );
-}
-
 /// A car of the dealer with its picture and the three facts that matter in its tab.
 class CarCard extends StatelessWidget {
   const CarCard(this.car, {super.key});
@@ -157,7 +124,7 @@ class CarCard extends StatelessWidget {
           ];
 
     return AppCard(
-      onTap: () => context.push(sold && car.saleStatus != SaleStatus.approved ? '/sales/${car.saleId}' : '/cars/${car.id}'),
+      onTap: () => context.open(sold && car.saleStatus != SaleStatus.approved ? '/sales/${car.saleId}' : '/cars/${car.id}'),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 12, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, spacing: 12, children: [
           Expanded(

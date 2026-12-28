@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart' hide StepState;
 
 import '../../../core/format/format.dart';
+import '../../../core/navigation/navigation.dart';
 import '../../../core/refresh.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_button.dart';
@@ -33,9 +34,9 @@ class SalePage extends ConsumerWidget {
       bottom: [
         if (sale.value case final value?) ...[
           if (value.status == SaleStatus.changesRequested)
-            AppButton('تعديل الطلب', icon: AppIcon.edit, onPressed: () async => context.push('/sales/$saleId/edit')),
+            AppButton('تعديل الطلب', icon: AppIcon.edit, onPressed: () async => context.open('/sales/$saleId/edit')),
           if (value.documentId case final id?)
-            AppButton('عرض مستند النقل', icon: AppIcon.document, onPressed: () async => context.push('/documents/$id')),
+            AppButton('عرض مستند النقل', icon: AppIcon.document, onPressed: () async => context.open('/documents/$id')),
           AppButton('العودة للرئيسية',
               kind: value.status == SaleStatus.changesRequested || value.documentId != null ? ButtonKind.secondary : ButtonKind.primary,
               onPressed: () async => context.go('/home')),

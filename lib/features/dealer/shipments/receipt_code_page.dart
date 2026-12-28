@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/format.dart';
+import '../../../core/navigation/navigation.dart';
 import '../../../core/refresh.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_button.dart';
@@ -16,6 +16,7 @@ import '../../../models/enums.dart';
 import '../../../models/shipment.dart';
 import '../../../providers.dart';
 import '../dealer_providers.dart';
+import '../../../core/widgets/status_tones.dart';
 
 /// The delivery on its way: the code for the deliverer, and what happened to it afterwards.
 class ReceiptCodePage extends ConsumerWidget {
@@ -43,7 +44,7 @@ class ReceiptCodePage extends ConsumerWidget {
       bottom: [
         if (waiting.isNotEmpty)
           AppButton('رفض استلام السيارة',
-              kind: ButtonKind.destructive, icon: AppIcon.closeX, onPressed: () async => context.push('/shipments/$shipmentId/refuse')),
+              kind: ButtonKind.destructive, icon: AppIcon.closeX, onPressed: () async => context.open('/shipments/$shipmentId/refuse')),
       ],
       body: AsyncView(
         shipment,
@@ -64,7 +65,7 @@ class ReceiptCodePage extends ConsumerWidget {
           if (shipment.documentId case final id?) ...[
             const SizedBox(height: 12),
             AppButton('وثيقة النقل ${shipment.documentNumber ?? ''}',
-                kind: ButtonKind.secondary, icon: AppIcon.document, onPressed: () async => context.push('/documents/$id')),
+                kind: ButtonKind.secondary, icon: AppIcon.document, onPressed: () async => context.open('/documents/$id')),
           ],
         ]),
       ),
@@ -113,13 +114,6 @@ class _ShipmentCars extends StatelessWidget {
 
   final Shipment shipment;
 
-  static Tone _tone(ShipmentLineStatus status) => switch (status) {
-        ShipmentLineStatus.inTransit => Tone.warn,
-        ShipmentLineStatus.delivered => Tone.success,
-        ShipmentLineStatus.refused || ShipmentLineStatus.failed => Tone.danger,
-        ShipmentLineStatus.returnedToCompany => Tone.neutral,
-      };
-
   @override
   Widget build(BuildContext context) => Column(spacing: 12, children: [
         for (final car in shipment.cars)
@@ -127,8 +121,8 @@ class _ShipmentCars extends StatelessWidget {
             model: car.model,
             title: car.title,
             caption: '${dinars(car.price)} · …${tail(car.chassisNumber)}',
-            end: AppBadge(car.status.label, tone: _tone(car.status)),
-            onTap: car.status == ShipmentLineStatus.returnedToCompany ? null : () => context.push('/cars/${car.carId}'),
+            end: AppBadge(car.status.label, tone: car.status.tone),
+            onTap: car.status == ShipmentLineStatus.returnedToCompany ? null : () => context.open('/cars/${car.carId}'),
           ),
       ]);
 }

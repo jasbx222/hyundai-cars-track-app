@@ -16,12 +16,12 @@ import '../../../core/widgets/form_parts.dart';
 import '../../../core/widgets/loading.dart';
 import '../../../core/widgets/surfaces.dart';
 import '../../../models/car.dart';
-import '../../../models/dealer.dart';
 import '../../../models/enums.dart';
 import '../../../providers.dart';
 import '../../auth/auth_controller.dart';
 import '../dealer_api.dart';
 import '../dealer_providers.dart';
+import '../../../models/place.dart';
 
 /// Step 2 of a return: photos, the receiving warehouse and the reason.
 class NewReturnPage extends ConsumerStatefulWidget {
@@ -117,7 +117,7 @@ class _NewReturnPageState extends ConsumerState<NewReturnPage> {
 
   Widget _content(CarDetails details) {
     final car = details.car;
-    final api = ref.read(dealerApiProvider);
+    final places = ref.read(placesApiProvider);
     final me = switch (ref.watch(authControllerProvider)) { SignedIn(:final me) => me, _ => null };
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 12, children: [
       CarRow(
@@ -138,7 +138,7 @@ class _NewReturnPageState extends ConsumerState<NewReturnPage> {
       PickerField<Place>(
         label: 'المخزن',
         value: _warehouse,
-        options: api.warehouses,
+        options: places.warehouses,
         labelOf: (place) => place.name,
         requiredMessage: 'اختر المخزن الذي يستلم السيارة',
         onPicked: (place) => setState(() {
@@ -150,7 +150,7 @@ class _NewReturnPageState extends ConsumerState<NewReturnPage> {
         label: 'الفرع',
         value: _branch,
         hint: _warehouse == null ? 'اختر المخزن أولاً' : 'اختياري',
-        options: _warehouse == null ? null : () => api.branches(_warehouse!.id),
+        options: _warehouse == null ? null : () => places.branches(_warehouse!.id),
         labelOf: (place) => place.name,
         onPicked: (place) => setState(() => _branch = place),
       ),

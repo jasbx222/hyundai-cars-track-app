@@ -8,6 +8,7 @@ import '../../models/dealer.dart';
 import '../../models/enums.dart';
 import '../../models/money.dart';
 import '../../models/shipment.dart';
+import '../../models/car_return.dart';
 
 enum CarTab { held, invoice, consignment, inTransit, sold }
 
@@ -132,8 +133,6 @@ class DealerApi {
   Future<CarReturn> carReturn(String id) async => CarReturn.fromJson(await _client.get('dealer/returns/$id'));
   Future<String> requestReturn(ReturnInput input) async => (await _client.post('dealer/returns', input.toJson()))!.str('id');
   Future<void> cancelReturn(String id) => _client.post('dealer/returns/$id/cancel');
-  Future<List<Place>> warehouses() async => _places(await _client.getList('lookups/warehouses'));
-  Future<List<Place>> branches(String warehouseId) async => _places(await _client.getList('lookups/branches', {'warehouseId': warehouseId}));
 
   Future<Paged<InventoryRequest>> inventoryRequests({int page = 1}) =>
       _client.getPage('dealer/inventory-requests', InventoryRequest.fromJson, page: page);
@@ -149,12 +148,5 @@ class DealerApi {
       _client.getPage('dealer/invoices', Invoice.fromJson, page: page, query: {'view': view?.apiName});
   Future<InvoiceDetails> invoice(String id) async => InvoiceDetails.fromJson(await _client.get('dealer/invoices/$id'));
 
-  Future<TransferDocument> document(String id) async => TransferDocument.fromJson(await _client.get('dealer/documents/$id'));
-  Future<Uint8List> documentPdf(String id) async => Uint8List.fromList(await _client.download('dealer/documents/$id', {'format': 'pdf'}));
-  Future<void> sign(String documentId, SigningParty party, String signerName, {String? signatureFileId}) =>
-      _client.post('dealer/documents/$documentId/signatures',
-          {'party': party.apiName, 'signerName': signerName, 'signatureFileId': signatureFileId});
-
   static String? _text(String? value) => value == null || value.trim().isEmpty ? null : value.trim();
-  static List<Place> _places(List<dynamic> items) => [for (final item in items) Place.fromJson(item as Json)];
 }

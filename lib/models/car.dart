@@ -19,6 +19,8 @@ class Car {
     this.engineSize,
     this.modelYear,
     this.orderNumber,
+    this.dealerName,
+    this.wholesalePrice,
   });
 
   factory Car.fromJson(Json json) => Car(
@@ -35,6 +37,8 @@ class Car {
         onConsignment: json.flag('onConsignment'),
         location: json.str('location'),
         statusSince: json.utc('statusSinceUtc'),
+        dealerName: json.strOrNull('dealerName'),
+        wholesalePrice: json.list('prices', (price) => (price.str('code'), price.integer('amount'))).where((price) => price.$1 == 'wholesale').firstOrNull?.$2,
       );
 
   final String id;
@@ -50,6 +54,10 @@ class Car {
   final bool onConsignment;
   final String location;
   final DateTime statusSince;
+  final String? dealerName;
+
+  /// What the company charges a dealer. Sent only to accounts that may see it.
+  final int? wholesalePrice;
 
   String get title => carTitle(model, modelYear);
 }
@@ -193,8 +201,8 @@ class Movement {
   final String? driverName;
   final String? notes;
 
-  /// A sale request, for example, happens in one place.
-  String get route => from == to ? to : '$from ← $to';
+  /// A sale request, for example, happens in one place, and a car that enters the system comes from nowhere ("—").
+  String get route => from == to || from == '—' ? to : '$from ← $to';
 }
 
 class CarPhoto {

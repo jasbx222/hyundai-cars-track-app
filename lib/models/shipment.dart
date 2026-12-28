@@ -1,4 +1,5 @@
 import '../core/api/json.dart';
+import '../core/format/format.dart';
 import 'car.dart';
 import 'enums.dart';
 
@@ -15,6 +16,7 @@ class ShipmentCar {
     this.problemNotes,
     this.problemAt,
     this.modelYear,
+    this.odometerKm,
   });
 
   factory ShipmentCar.fromJson(Json json) => ShipmentCar(
@@ -29,6 +31,7 @@ class ShipmentCar {
         problem: json.enumOrNull('problem', DeliveryProblem.values),
         problemNotes: json.strOrNull('problemNotes'),
         problemAt: json.utcOrNull('problemAtUtc'),
+        odometerKm: json.integerOrNull('odometerKm'),
       );
 
   final String carId;
@@ -42,6 +45,7 @@ class ShipmentCar {
   final DeliveryProblem? problem;
   final String? problemNotes;
   final DateTime? problemAt;
+  final int? odometerKm;
 
   String get title => carTitle(model, modelYear);
 }
@@ -113,6 +117,12 @@ class Shipment {
 
   /// Cars that still wait for the receipt code.
   List<ShipmentCar> get waiting => [...cars.where((car) => car.status == ShipmentLineStatus.inTransit)];
+
+  /// Cars that were not handed over: they go back to a warehouse or to a second try.
+  List<ShipmentCar> get stopped =>
+      [...cars.where((car) => car.status == ShipmentLineStatus.refused || car.status == ShipmentLineStatus.failed)];
+
+  static String nameOf(List<ShipmentCar> cars) => cars.isEmpty ? '' : withOthers(cars.first.title, cars.length);
 }
 
 class DeliveryCode {

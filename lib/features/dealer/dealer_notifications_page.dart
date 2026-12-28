@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/format/format.dart';
+import '../../core/navigation/navigation.dart';
 import '../../core/refresh.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_button.dart';
@@ -43,7 +43,7 @@ class DealerNotificationsPage extends ConsumerWidget {
           Notice('فاتورة تجاوزت 3 أشهر', body: '${overdue.number} والمتبقي منها ${dinarsWithUnit(overdue.outstanding)}، يرجى التسديد', tone: Tone.danger),
       ],
       bottom: [
-        if (overdue != null) AppButton('عرض الفاتورة المتأخرة', icon: AppIcon.receipt, onPressed: () async => context.push('/invoices/${overdue.id}')),
+        if (overdue != null) AppButton('عرض الفاتورة المتأخرة', icon: AppIcon.receipt, onPressed: () async => context.open('/invoices/${overdue.id}')),
       ],
     );
   }

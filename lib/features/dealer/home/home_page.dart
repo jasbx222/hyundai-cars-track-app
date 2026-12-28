@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/format.dart';
+import '../../../core/navigation/navigation.dart';
 import '../../../core/refresh.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_button.dart';
@@ -32,7 +33,7 @@ class DealerHomePage extends ConsumerWidget {
           HeaderButton(AppIcon.notification,
               label: home.unreadNotifications == 0 ? 'الإشعارات' : 'الإشعارات، ${home.unreadNotifications} غير مقروءة',
               dot: home.unreadNotifications > 0,
-              onPressed: () => context.push('/notifications')),
+              onPressed: () => context.open('/notifications')),
         ],
         onRefresh: () async {
           ref.invalidate(heldCarsPreviewProvider);
@@ -47,12 +48,12 @@ class DealerHomePage extends ConsumerWidget {
               final payment? => 'آخر تسديد ${dinars(payment.amount)} · ${day(payment.date)}',
               null => 'لا يوجد تسديد بعد',
             },
-            onStatement: () => context.push('/account/statement'),
+            onStatement: () => context.open('/account/statement'),
           ),
           Row(spacing: 8, children: [
-            _Action('تسجيل بيع', AppIcon.walletIncome, Tone.success, () => context.push('/sell')),
-            _Action('الجرد', AppIcon.clipboardTasks, Tone.warn, () => context.push('/inventory'), count: home.openInventoryRequests),
-            _Action('إرجاع سيارة', AppIcon.swap, Tone.info, () => context.push('/returns')),
+            _Action('تسجيل بيع', AppIcon.walletIncome, Tone.success, () => context.open('/sell')),
+            _Action('الجرد', AppIcon.clipboardTasks, Tone.warn, () => context.open('/inventory'), count: home.openInventoryRequests),
+            _Action('إرجاع سيارة', AppIcon.swap, Tone.info, () => context.open('/returns')),
           ]),
           const _Held(),
         ],
@@ -70,21 +71,20 @@ class IncomingCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final first = shipment.waiting.first;
-    final others = shipment.waiting.length - 1;
     return AppCard(
       rim: Tone.info.rim,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 12, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, spacing: 12, children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(others == 0 ? first.title : '${first.title} و${carCount(others)} معها', style: AppText.section),
+              Text(Shipment.nameOf(shipment.waiting), style: AppText.section),
               Text('أمين المخزن: ${shipment.keeperName}', style: AppText.caption),
             ]),
           ),
           const Padding(padding: EdgeInsets.only(top: 9), child: AppBadge('في الطريق إليك', tone: Tone.warn)),
         ]),
         CarPictureBox(first.model, width: double.infinity, height: 96, pictureWidth: 160, pictureHeight: 96),
-        AppButton('وصلت؟ اعرض رمز الاستلام', icon: AppIcon.scan, onPressed: () async => context.push('/shipments/${shipment.id}')),
+        AppButton('وصلت؟ اعرض رمز الاستلام', icon: AppIcon.scan, onPressed: () async => context.open('/shipments/${shipment.id}')),
       ]),
     );
   }
@@ -160,6 +160,6 @@ class HeldCarRow extends StatelessWidget {
         title: car.title,
         caption: [daysAgo(car.days ?? 0), '…${tail(car.chassisNumber)}'].join(' · '),
         end: AppBadge(car.onConsignment ? 'أمانة' : 'فاتورة', tone: car.onConsignment ? Tone.warn : Tone.neutral),
-        onTap: () => context.push('/cars/${car.id}'),
+        onTap: () => context.open('/cars/${car.id}'),
       );
 }

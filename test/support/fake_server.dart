@@ -78,6 +78,7 @@ Map<String, Object?> me({String role = 'Dealer', bool mustChangePassword = false
       'role': role,
       'dealerNumber': role == 'Dealer' ? '1001' : null,
       'dealerName': role == 'Dealer' ? 'معرض تجريبي' : null,
+      'warehouseId': role == 'Dealer' ? null : 'w1',
       'warehouseName': role == 'Dealer' ? null : 'مخزن تجريبي',
       'mustChangePassword': mustChangePassword,
       'permissions': <String>[],

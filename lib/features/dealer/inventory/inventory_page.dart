@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/format.dart';
+import '../../../core/navigation/navigation.dart';
 import '../../../core/refresh.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_button.dart';
@@ -26,7 +26,7 @@ class InventoryPage extends ConsumerWidget {
         body: PagedList<InventoryRequest>(
           key: ValueKey(ref.watch(dataVersionProvider)),
           load: (page) => ref.read(dealerApiProvider).inventoryRequests(page: page),
-          itemBuilder: (request) => ProgressCard(request, onTap: () => context.push('/inventory/${request.id}')),
+          itemBuilder: (request) => ProgressCard(request, onTap: () => context.open('/inventory/${request.id}')),
           empty: const CenteredMessage(icon: AppIcon.clipboardTasks, title: 'لا يوجد جرد مطلوب', body: 'يصلك إشعار عندما تطلب الشركة جرداً'),
         ),
       );
@@ -113,7 +113,7 @@ class _ItemRow extends StatelessWidget {
         caption: '…${tail(item.chassisNumber)}',
         end: open && item.needsVideo
             ? AppButton(rejected ? 'إعادة' : 'تصوير',
-                kind: ButtonKind.secondary, expand: false, height: 40, onPressed: () async => context.push('/inventory/$requestId/${item.id}'))
+                kind: ButtonKind.secondary, expand: false, height: 40, onPressed: () async => context.open('/inventory/$requestId/${item.id}'))
             : switch (item.status) {
                 InventoryItemStatus.submitted => const AppBadge('تم التصوير', tone: Tone.success),
                 InventoryItemStatus.approved => const AppBadge('مقبول', tone: Tone.success),

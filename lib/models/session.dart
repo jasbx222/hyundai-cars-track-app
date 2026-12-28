@@ -32,6 +32,7 @@ class Me {
     required this.role,
     required this.mustChangePassword,
     this.phone,
+    this.warehouseId,
     this.warehouseName,
     this.dealerNumber,
     this.dealerName,
@@ -43,6 +44,7 @@ class Me {
         fullName: json.str('fullName'),
         phone: json.strOrNull('phone'),
         role: json.enumeration('role', UserRole.values, UserRole.unknown),
+        warehouseId: json.strOrNull('warehouseId'),
         warehouseName: json.strOrNull('warehouseName'),
         dealerNumber: json.strOrNull('dealerNumber'),
         dealerName: json.strOrNull('dealerName'),
@@ -54,6 +56,7 @@ class Me {
   final String fullName;
   final String? phone;
   final UserRole role;
+  final String? warehouseId;
   final String? warehouseName;
   final String? dealerNumber;
   final String? dealerName;

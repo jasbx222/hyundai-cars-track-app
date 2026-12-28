@@ -139,15 +139,7 @@ class OptionCard extends StatelessWidget {
           rim: selected ? AppColors.primary : AppColors.input,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           child: Row(spacing: 12, children: [
-            Container(
-              width: 20,
-              height: 20,
-              decoration: BoxDecoration(
-                color: AppColors.card,
-                shape: BoxShape.circle,
-                border: Border.all(color: selected ? AppColors.primary : AppColors.input, width: selected ? 6 : 1),
-              ),
-            ),
+            RadioMark(selected: selected),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(title, style: AppText.label),
@@ -155,6 +147,23 @@ class OptionCard extends StatelessWidget {
               ]),
             ),
           ]),
+        ),
+      );
+}
+
+class RadioMark extends StatelessWidget {
+  const RadioMark({super.key, required this.selected});
+
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: 22,
+        height: 22,
+        decoration: BoxDecoration(
+          color: AppColors.card,
+          shape: BoxShape.circle,
+          border: Border.all(color: selected ? AppColors.primary : AppColors.input, width: selected ? 6 : 1),
         ),
       );
 }

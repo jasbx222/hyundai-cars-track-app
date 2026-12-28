@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/format.dart';
+import '../../../core/navigation/navigation.dart';
 import '../../../core/refresh.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_page.dart';
@@ -56,7 +56,7 @@ class _Line extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AppCard(
-        onTap: line.state == InvoiceLineState.withDealer || line.state == InvoiceLineState.sold ? () => context.push('/cars/${line.carId}') : null,
+        onTap: line.state == InvoiceLineState.withDealer || line.state == InvoiceLineState.sold ? () => context.open('/cars/${line.carId}') : null,
         child: Column(spacing: 8, children: [
           Row(spacing: 12, children: [
             CarPictureBox(line.model),

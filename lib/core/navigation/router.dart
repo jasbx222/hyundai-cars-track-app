@@ -14,7 +14,6 @@ import '../../features/dealer/cars/car_details_page.dart';
 import '../../features/dealer/cars/cars_page.dart';
 import '../../features/dealer/cars/pick_car_page.dart';
 import '../../features/dealer/dealer_notifications_page.dart';
-import '../../features/dealer/documents/document_page.dart';
 import '../../features/dealer/home/home_page.dart';
 import '../../features/dealer/inventory/challenge_page.dart';
 import '../../features/dealer/inventory/inventory_page.dart';
@@ -24,7 +23,21 @@ import '../../features/dealer/sales/sale_page.dart';
 import '../../features/dealer/sales/sell_page.dart';
 import '../../features/dealer/shipments/receipt_code_page.dart';
 import '../../features/dealer/shipments/refuse_page.dart';
-import '../../features/warehouse/warehouse_home_page.dart';
+import '../../features/documents/document_page.dart';
+import '../../features/warehouse/delivery/deliver_page.dart';
+import '../../features/warehouse/delivery/fail_page.dart';
+import '../../features/warehouse/delivery/shipment_page.dart';
+import '../../features/warehouse/delivery/shipments_page.dart';
+import '../../features/warehouse/delivery/stopped_page.dart';
+import '../../features/warehouse/home/account_page.dart';
+import '../../features/warehouse/home/home_page.dart';
+import '../../features/warehouse/release/release_page.dart';
+import '../../features/warehouse/returns/receive_return_page.dart';
+import '../../features/warehouse/returns/returns_page.dart';
+import '../../features/warehouse/stock/car_page.dart';
+import '../../features/warehouse/stock/stock_page.dart';
+import '../../features/warehouse/trips/trips_page.dart';
+import '../../features/warehouse/warehouse_notifications_page.dart';
 import '../../models/session.dart';
 import '../../providers.dart';
 import '../widgets/app_icon.dart';
@@ -70,7 +83,11 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       // Dealer
       StatefulShellRoute.indexedStack(
-        builder: (_, _, shell) => _DealerShell(shell),
+        builder: (_, _, shell) => _Shell(shell, const [
+          (icon: AppIcon.home, label: 'الرئيسية'),
+          (icon: AppIcon.category, label: 'سياراتي'),
+          (icon: AppIcon.cashWallet, label: 'الحساب'),
+        ]),
         branches: [
           StatefulShellBranch(routes: [GoRoute(path: '/home', builder: (_, _) => const DealerHomePage())]),
           StatefulShellBranch(routes: [GoRoute(path: '/cars', builder: (_, _) => const CarsPage())]),
@@ -106,7 +123,30 @@ final routerProvider = Provider<GoRouter>((ref) {
       page('/notifications', (_) => const DealerNotificationsPage()),
 
       // Warehouse
-      GoRoute(path: '/warehouse', builder: (_, _) => const WarehouseHomePage()),
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, shell) => _Shell(shell, const [
+          (icon: AppIcon.home, label: 'الرئيسية'),
+          (icon: AppIcon.warehouse, label: 'المخزن'),
+          (icon: AppIcon.swap, label: 'نقلاتي'),
+        ]),
+        branches: [
+          StatefulShellBranch(routes: [GoRoute(path: '/warehouse', builder: (_, _) => const WarehouseHomePage())]),
+          StatefulShellBranch(routes: [GoRoute(path: '/warehouse/stock', builder: (_, _) => const StockPage())]),
+          StatefulShellBranch(routes: [GoRoute(path: '/warehouse/trips', builder: (_, _) => const TripsPage())]),
+        ],
+      ),
+      page('/warehouse/release', (state) => ReleasePage(chassis: state.uri.queryParameters['car'])),
+      page('/warehouse/shipments', (_) => const ShipmentsPage()),
+      page('/warehouse/shipments/:id', (state) => ShipmentPage(id(state))),
+      page('/warehouse/shipments/:id/deliver', (state) => DeliverPage(id(state))),
+      page('/warehouse/shipments/:id/fail', (state) => FailPage(id(state))),
+      page('/warehouse/shipments/:id/stopped', (state) => StoppedPage(id(state))),
+      page('/warehouse/cars/:id', (state) => WarehouseCarPage(id(state))),
+      page('/warehouse/returns', (_) => const WarehouseReturnsPage()),
+      page('/warehouse/returns/:id', (state) => ReceiveReturnPage(id(state))),
+      page('/warehouse/documents/:id', (state) => DocumentPage(id(state))),
+      page('/warehouse/notifications', (_) => const WarehouseNotificationsPage()),
+      page('/warehouse/account', (_) => const WarehouseAccountPage()),
     ],
   );
   ref.onDispose(router.dispose);
@@ -116,22 +156,16 @@ final routerProvider = Provider<GoRouter>((ref) {
 CustomTransitionPage<void> _fade(GoRouterState state, Widget child) => CustomTransitionPage(
     key: state.pageKey, child: child, transitionDuration: const Duration(milliseconds: 350), transitionsBuilder: (_, motion, _, child) => FadeTransition(opacity: motion, child: child));
 
-class _DealerShell extends StatelessWidget {
-  const _DealerShell(this.shell);
+/// The main pages of one account type, with the bar that switches between them.
+class _Shell extends StatelessWidget {
+  const _Shell(this.shell, this.tabs);
 
   final StatefulNavigationShell shell;
+  final List<({AppIcon icon, String label})> tabs;
 
   @override
   Widget build(BuildContext context) => Scaffold(
         body: shell,
-        bottomNavigationBar: BottomTabs(
-          items: const [
-            (icon: AppIcon.home, label: 'الرئيسية'),
-            (icon: AppIcon.category, label: 'سياراتي'),
-            (icon: AppIcon.cashWallet, label: 'الحساب'),
-          ],
-          index: shell.currentIndex,
-          onSelected: (index) => shell.goBranch(index, initialLocation: true),
-        ),
+        bottomNavigationBar: BottomTabs(items: tabs, index: shell.currentIndex, onSelected: (index) => shell.goBranch(index, initialLocation: true)),
       );
 }

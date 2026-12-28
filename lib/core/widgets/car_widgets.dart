@@ -64,7 +64,7 @@ class CarPictureBox extends StatelessWidget {
 
 /// One car on a line: picture, name, a line of details and something at the end.
 class CarRow extends StatelessWidget {
-  const CarRow({super.key, required this.model, required this.title, required this.caption, this.end, this.onTap, this.selected});
+  const CarRow({super.key, required this.model, required this.title, required this.caption, this.end, this.onTap, this.selected, this.severalAllowed = false});
 
   final String model;
   final String title;
@@ -72,8 +72,11 @@ class CarRow extends StatelessWidget {
   final Widget? end;
   final VoidCallback? onTap;
 
-  /// Set on lists where one car is picked.
+  /// Set on lists where cars are picked.
   final bool? selected;
+
+  /// The mark is a square when more than one car can be picked.
+  final bool severalAllowed;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -84,7 +87,7 @@ class CarRow extends StatelessWidget {
           fill: selected == true ? AppColors.soft : AppColors.card,
           rim: selected == true ? AppColors.primary : AppColors.rim,
           child: Row(spacing: 12, children: [
-            if (selected case final selected?) SelectionDot(selected: selected),
+            if (selected case final selected?) SelectionDot(selected: selected, square: severalAllowed),
             CarPictureBox(model),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -99,9 +102,10 @@ class CarRow extends StatelessWidget {
 }
 
 class SelectionDot extends StatelessWidget {
-  const SelectionDot({super.key, required this.selected});
+  const SelectionDot({super.key, required this.selected, this.square = false});
 
   final bool selected;
+  final bool square;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -110,7 +114,7 @@ class SelectionDot extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: selected ? AppColors.primary : AppColors.card,
-          shape: BoxShape.circle,
+          borderRadius: BorderRadius.circular(square ? 6 : 11),
           border: Border.all(color: selected ? AppColors.primary : AppColors.input),
         ),
         child: selected ? const AppIconView(AppIcon.checkmark, size: 14, color: AppColors.onPrimary) : null,

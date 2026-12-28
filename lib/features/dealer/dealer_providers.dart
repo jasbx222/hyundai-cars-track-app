@@ -8,6 +8,7 @@ import '../../models/money.dart';
 import '../../models/shipment.dart';
 import '../../providers.dart';
 import 'dealer_api.dart';
+import '../../models/car_return.dart';
 
 /// What the dealer pages read. Each is read again after every change (see [dataVersionProvider]) and dropped when no page needs it.
 DealerApi _api(Ref ref) {
@@ -30,4 +31,3 @@ final inventoryRequestProvider = FutureProvider.autoDispose.family<InventoryDeta
 
 final statementProvider = FutureProvider.autoDispose<Statement>((ref) => _api(ref).statement());
 final invoiceProvider = FutureProvider.autoDispose.family<InvoiceDetails, String>((ref, id) => _api(ref).invoice(id));
-final documentProvider = FutureProvider.autoDispose.family<TransferDocument, String>((ref, id) => _api(ref).document(id));

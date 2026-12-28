@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/files/pdf_actions.dart';
 import '../../../core/format/format.dart';
+import '../../../core/navigation/navigation.dart';
 import '../../../core/refresh.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_button.dart';
@@ -60,7 +60,7 @@ class _StatementPageState extends ConsumerState<StatementPage> {
               key: ValueKey(ref.watch(dataVersionProvider)),
               load: (page) => api.invoices(page: page),
               header: [tabs],
-              itemBuilder: (invoice) => InvoiceCard(invoice, onTap: () => context.push('/invoices/${invoice.id}')),
+              itemBuilder: (invoice) => InvoiceCard(invoice, onTap: () => context.open('/invoices/${invoice.id}')),
               empty: const CenteredMessage(icon: AppIcon.receipt, title: 'لا توجد فواتير'),
             )
           : RefreshIndicator(
@@ -120,7 +120,7 @@ class _StatementPageState extends ConsumerState<StatementPage> {
               title: car.title,
               caption: '${daysAgo(car.days)} · ${car.invoiceNumber}',
               end: const AppBadge('أمانة', tone: Tone.warn),
-              onTap: () => context.push('/cars/${car.carId}'),
+              onTap: () => context.open('/cars/${car.carId}'),
             ),
           ],
         ],

@@ -1,0 +1,61 @@
+name: Release APK
+# Builds an Android APK and publishes it as a GitHub Release.
+# Run it from the Actions tab (Run workflow) or push a tag such as v0.1.0.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      api_url:
+        description: 'Server address (https, without /api/v1). Empty uses the API_URL repository variable, or a placeholder.'
+        required: false
+        default: ''
+permissions:
+  contents: write
+concurrency:
+  group: release-apk
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Flutter
+        run: |
+          git clone --quiet --depth 1 --branch 3.50.4 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter pub get --enforce-lockfile
+      - name: Build APK
+        env:
+          INPUT_API_URL: ${{ inputs.api_url }}
+          VAR_API_URL: ${{ vars.API_URL }}
+        run: |
+          # A release build only starts with an https server address (lib/core/config.dart).
+          # Until the server is deployed, a placeholder lets the app open without reaching any server.
+          API_URL="${INPUT_API_URL:-${VAR_API_URL:-https://server.invalid}}"
+          case "$API_URL" in https://*) ;; *) echo "::error::API_URL must start with https://"; exit 1 ;; esac
+          echo "Building with API_URL=$API_URL"
+          echo "API_URL=$API_URL" >> "$GITHUB_ENV"
+          flutter build apk --release --dart-define=API_URL="$API_URL"
+          cp build/app/outputs/flutter-apk/app-release.apk hyundai-track.apk
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(grep '^version:' pubspec.yaml | awk '{print $2}')
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            TAG="$GITHUB_REF_NAME"
+          else
+            TAG="v${VERSION%%+*}-build.${GITHUB_RUN_NUMBER}"
+          fi
+          NOTES="Android build of version $VERSION from commit ${GITHUB_SHA::7}.
+          Server: $API_URL
+          Signed with the debug (test) key: fine for installing on phones, not for the Play Store."
+          gh release create "$TAG" hyundai-track.apk \
+            --target "$GITHUB_SHA" \
+            --title "Hyundai Track $TAG" \
+            --notes "$NOTES"

@@ -16,22 +16,23 @@ typedef ChipFiles = ({Uint8List printed, Uint8List personal});
 /// Opens the chip and reads its files.
 ///
 /// Iraqi cards are known to answer when a file is read by its short number, without selecting it first, so that comes first.
-/// The way of the standard, which also knows the newer key agreement (PACE), is the second try.
+/// The way of the standard, which also knows the newer key agreement (PACE), is the second try; [onSecondWay] gets the reason.
 ///
 /// The signature of the chip is not checked: the certificate of the issuer is not public, and without it a check proves
 /// nothing. The server therefore keeps the result as reported by the phone.
-Future<ChipFiles> readChipFiles(CardTransport chip, IcaoAccessKey key, {required ValueChanged<double> onProgress}) async {
+Future<ChipFiles> readChipFiles(CardTransport chip, IcaoAccessKey key, {required ValueChanged<double> onProgress, ValueChanged<Object>? onSecondWay}) async {
   if (key is IcaoMrzKey) {
     try {
       return await _readByShortNumber(chip, key, onProgress);
     } on IcaoAccessException catch (error) {
       if (error.reason == IcaoAccessFailure.wrongKey) rethrow;
-    } on CardException {
-      // The standard way may still work.
-    } on IcaoSecureMessagingException {
-      // The same.
-    } on FormatException {
-      // The same.
+      onSecondWay?.call(error);
+    } on CardException catch (error) {
+      onSecondWay?.call(error);
+    } on IcaoSecureMessagingException catch (error) {
+      onSecondWay?.call(error);
+    } on FormatException catch (error) {
+      onSecondWay?.call(error);
     }
   }
   final document = await IcaoReader(chip).read(
@@ -93,6 +94,19 @@ IdCard? idCardOf(ChipFiles files) {
   final numbers = [?number, ...texts, ..._printedExtras(files.printed)].map((text) => _twelveDigits.firstMatch(text)?[0]).nonNulls;
   if (name == null || numbers.isEmpty) return null;
   return IdCard(fullName: name.trim().replaceAll(RegExp(r'\s+'), ' '), nationalId: numbers.first);
+}
+
+/// The tags and sizes of what the chip holds, without what is written there.
+String fieldsOf(ChipFiles files) {
+  String fields(Uint8List file) {
+    try {
+      return Tlv.parse(file).children.map((field) => '${field.tag.toRadixString(16)}(${field.value.length})').join(' ');
+    } on FormatException {
+      return 'not readable';
+    }
+  }
+
+  return 'DG1 ${files.printed.length} bytes: ${fields(files.printed)}\nDG11 ${files.personal.length} bytes: ${fields(files.personal)}';
 }
 
 /// The value of every field of DG11 as text, whatever its tag is.

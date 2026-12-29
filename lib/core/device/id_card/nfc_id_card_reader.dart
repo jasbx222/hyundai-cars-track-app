@@ -35,7 +35,12 @@ class NfcIdCardReader implements IdCardReader {
   @override
   Future<IdCard> read(CardBack back, {required ValueChanged<double> onProgress}) async {
     final reading = ++_reading;
-    final codes = back.codes ?? await cardCodesInPhoto(back.photo);
+    final String? codes;
+    try {
+      codes = back.codes ?? await cardCodesInPhoto(back.photo);
+    } on Exception catch (error) {
+      throw IdCardReadingFailed(IdCardProblem.codes, 'photo: ${error.runtimeType}');
+    }
     if (codes == null) throw const IdCardReadingFailed(IdCardProblem.codes);
     final IcaoAccessKey key;
     try {
@@ -51,9 +56,9 @@ class NfcIdCardReader implements IdCardReader {
           pollTimeout: const Duration(seconds: 30),
           iosMessage: 'قرّب البطاقة من أعلى ظهر الهاتف ولا تحرّكها',
         );
-      } on Exception {
+      } on Exception catch (error) {
         // Nobody brought a card, or the person gave up.
-        throw const IdCardReadingFailed();
+        throw IdCardReadingFailed(IdCardProblem.chip, 'NFC: ${_reason(error)}');
       }
       try {
         final card = await _readChip(chip, key, onProgress);
@@ -72,19 +77,28 @@ class NfcIdCardReader implements IdCardReader {
   Future<IdCard> _readChip(NfcTransport chip, IcaoAccessKey key, ValueChanged<double> onProgress) async {
     final ChipFiles files;
     var done = 0.0;
+    Object? first;
+    String detail(Object error) => [
+          'stopped at ${(done * 100).round()}%',
+          if (first case final first?) 'first way: ${_reason(first)}',
+          'last way: ${_reason(error)}',
+        ].join('\n');
     try {
-      files = await readChipFiles(chip, key, onProgress: (value) {
+      files = await readChipFiles(chip, key, onSecondWay: (error) => first = error, onProgress: (value) {
         if (value <= done) return;
         onProgress(done = value);
         chip.setIosMessage('جارٍ قراءة البطاقة… ${(value * 100).round()}%');
       });
     } on IcaoAccessException catch (error) {
-      throw IdCardReadingFailed(error.reason == IcaoAccessFailure.wrongKey ? IdCardProblem.codes : IdCardProblem.chip);
-    } on Exception {
-      throw const IdCardReadingFailed();
+      throw IdCardReadingFailed(error.reason == IcaoAccessFailure.wrongKey ? IdCardProblem.codes : IdCardProblem.chip, detail(error));
+    } on Exception catch (error) {
+      throw IdCardReadingFailed(IdCardProblem.chip, detail(error));
     }
-    return idCardOf(files) ?? (throw const IdCardReadingFailed(IdCardProblem.noData));
+    return idCardOf(files) ?? (throw IdCardReadingFailed(IdCardProblem.noData, fieldsOf(files)));
   }
+
+  /// The text of a [FormatException] can quote the card, so only its message is taken.
+  static String _reason(Object error) => error is FormatException ? 'format: ${error.message}' : '${error.runtimeType}: $error';
 
   Future<void> _finish(NfcTransport chip, {bool failed = false}) async {
     try {

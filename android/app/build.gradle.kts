@@ -40,6 +40,11 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
 
+        // The app of lib/main_card_trial.dart stands beside the real one on a phone.
+        val cardTrial = dartDefines["CARD_TRIAL"] == "true"
+        if (cardTrial) applicationIdSuffix = ".card"
+        manifestPlaceholders["appLabel"] = if (cardTrial) "تجربة الهوية" else "هيونداي"
+
         mapOf(
             "google_app_id" to "FIREBASE_APP_ID",
             "google_api_key" to "FIREBASE_API_KEY",

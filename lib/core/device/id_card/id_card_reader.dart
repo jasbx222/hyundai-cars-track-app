@@ -35,9 +35,12 @@ enum IdCardProblem {
 }
 
 class IdCardReadingFailed implements Exception {
-  const IdCardReadingFailed([this.problem = IdCardProblem.chip]);
+  const IdCardReadingFailed([this.problem = IdCardProblem.chip, this.detail]);
 
   final IdCardProblem problem;
+
+  /// The technical reason, for whoever repairs the reader. It holds nothing of what is written on the card.
+  final String? detail;
 }
 
 /// Reads the national card by NFC. The pages know only this, so the reader can change without touching them.

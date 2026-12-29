@@ -16,6 +16,7 @@ import '../../../models/car.dart';
 import '../../../models/enums.dart';
 import '../../../providers.dart';
 import '../dealer_providers.dart';
+import 'card_problem.dart';
 import 'sale_form.dart';
 
 /// Sells a car to a buyer. An invoice car starts with the national card, a consignment car with the scans of the identity.
@@ -195,30 +196,6 @@ class _SaleState extends ConsumerState<_Sale> {
         ),
     };
   }
-}
-
-/// What the person can do about a card that was not read.
-extension on IdCardProblem {
-  String get title => switch (this) {
-        IdCardProblem.switchedOff => 'NFC مطفأ في الهاتف',
-        IdCardProblem.codes => 'رموز البطاقة غير واضحة',
-        IdCardProblem.chip => 'تعذّرت قراءة البطاقة',
-        IdCardProblem.noData => 'لا يوجد اسم عربي في الشريحة',
-      };
-
-  String get body => switch (this) {
-        IdCardProblem.switchedOff => 'شغّله حتى تُقرأ شريحة البطاقة:',
-        IdCardProblem.codes => 'صوّر ظهر البطاقة مرة ثانية بعد التأكد من التالي:',
-        IdCardProblem.chip => 'جرّب مرة ثانية بعد التأكد من التالي:',
-        IdCardProblem.noData => 'أدخل البيانات يدوياً، أو تأكد من التالي:',
-      };
-
-  List<String> get checks => switch (this) {
-        IdCardProblem.switchedOff => const ['افتح إعدادات الهاتف', 'شغّل NFC', 'ارجع إلى التطبيق واضغط «إعادة المحاولة»'],
-        IdCardProblem.codes => const ['الأسطر الثلاثة أسفل البطاقة كلها داخل الإطار', 'الإضاءة كافية ولا يوجد لمعان على البطاقة', 'الصورة والبطاقة لنفس الشخص'],
-        IdCardProblem.chip => const ['NFC مفعّل في الهاتف', 'البطاقة في منتصف أعلى ظهر الهاتف', 'لا يوجد غطاء سميك على الهاتف'],
-        IdCardProblem.noData => const ['البطاقة هي البطاقة الوطنية الموحدة', 'البطاقة ليست قريبة من بطاقة أخرى'],
-      };
 }
 
 /// Changes a sale that the sales department sent back.

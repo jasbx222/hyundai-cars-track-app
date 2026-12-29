@@ -24,6 +24,11 @@ void main() {
 
   test('the printed lines are read from the photo', () async => expect(await cardCodesInPhoto(photo), madeUpCodes));
 
+  test('a damaged photo is asked for again', () async {
+    final damaged = CardBack(XFile.fromData(Uint8List.fromList([1, 2, 3])));
+    await expectLater(reader(MadeUpPhone([])).read(damaged, onProgress: (_) {}), failsWith(IdCardProblem.codes));
+  });
+
   test('a photo without a card has no lines', () async => expect(await cardCodesInPhoto(XFile('assets/cars/tucson.webp')), isNull));
 
   test('the printed lines are read from the frames of the camera, as Android and iOS give them', () async {

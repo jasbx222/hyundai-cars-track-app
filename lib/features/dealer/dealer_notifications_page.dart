@@ -8,7 +8,6 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_icon.dart';
 import '../../core/widgets/surfaces.dart';
-import '../../models/dealer.dart';
 import '../../models/money.dart';
 import '../../providers.dart';
 import '../notifications/notifications_page.dart';
@@ -22,7 +21,7 @@ final _overdueInvoiceProvider = FutureProvider.autoDispose<Invoice?>((ref) async
 class DealerNotificationsPage extends ConsumerWidget {
   const DealerNotificationsPage({super.key});
 
-  static String? routeOf(AppNotification item) => switch ((item.entityType, item.entityId)) {
+  static String? routeOf(String? entityType, String? entityId) => switch ((entityType, entityId)) {
         ('Shipment', final id?) => '/shipments/$id',
         ('Sale', final id?) => '/sales/$id',
         ('ReturnRequest', final id?) => '/returns/$id',
@@ -40,7 +39,7 @@ class DealerNotificationsPage extends ConsumerWidget {
       routeOf: routeOf,
       header: [
         if (overdue != null)
-          Notice('فاتورة تجاوزت 3 أشهر', body: '${overdue.number} والمتبقي منها ${dinarsWithUnit(overdue.outstanding)}، يرجى التسديد', tone: Tone.danger),
+          Notice('فاتورة تجاوزت 3 أشهر', body: '${isolated(overdue.number)} بمبلغ ${dinarsWithUnit(overdue.outstanding)} — يرجى التسديد خلال 7 أيام', tone: Tone.danger),
       ],
       bottom: [
         if (overdue != null) AppButton('عرض الفاتورة المتأخرة', icon: AppIcon.receipt, onPressed: () async => context.open('/invoices/${overdue.id}')),

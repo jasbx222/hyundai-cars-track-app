@@ -74,7 +74,7 @@ class _RefusePageState extends ConsumerState<RefusePage> {
     final waiting = shipment.value?.waiting ?? const [];
     return AppPage(
       title: 'رفض الاستلام',
-      subtitle: waiting.length == 1 ? '${waiting.first.title} · …${tail(waiting.first.chassisNumber)}' : shipment.value?.number,
+      subtitle: waiting.length == 1 ? '${waiting.first.title} · ${shortChassis(waiting.first.chassisNumber)}' : shipment.value?.number,
       bottom: [if (shipment.value case final value? when waiting.isNotEmpty) AppButton('إرسال الرفض', icon: AppIcon.share, onPressed: () => _send(value))],
       body: AsyncView(
         shipment,
@@ -96,7 +96,7 @@ class _RefusePageState extends ConsumerState<RefusePage> {
             CarRow(
               model: car.model,
               title: car.title,
-              caption: '…${tail(car.chassisNumber)}',
+              caption: shortChassis(car.chassisNumber),
               selected: _refused.contains(car.carId),
               onTap: () => setState(() => _refused.contains(car.carId) ? _refused.remove(car.carId) : _refused.add(car.carId)),
             ),
@@ -117,8 +117,8 @@ class _RefusePageState extends ConsumerState<RefusePage> {
           )
         else
           PhotoStrip(photos: _photos, onAdd: _photos.length < 6 ? _addPhoto : null, onRemove: (photo) => setState(() => _photos.remove(photo))),
-        const SizedBox(height: 16),
-        AppField(label: _reason == DeliveryProblem.other ? 'اكتب السبب *' : 'تفاصيل', controller: _notes, lines: 3, maxLength: 500),
+        const SizedBox(height: 12),
+        AppField(hint: _reason == DeliveryProblem.other ? 'اكتب السبب *' : 'تفاصيل', controller: _notes, lines: 2, maxLength: 500),
       ];
 
   Future<void> _addPhoto() async {

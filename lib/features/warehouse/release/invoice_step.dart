@@ -14,6 +14,7 @@ import '../../../models/enums.dart';
 import '../../../models/warehouse.dart';
 import '../../../providers.dart';
 import '../warehouse_providers.dart';
+import 'driver_field.dart';
 import 'release_draft.dart';
 
 class InvoiceStep extends ConsumerStatefulWidget {
@@ -39,8 +40,7 @@ class _InvoiceStepState extends ConsumerState<InvoiceStep> {
     final draft = widget.draft;
     final me = ref.watch(keeperProvider);
     final noCarriers = ref.watch(carriersProvider).value?.isEmpty ?? false;
-    final trucks = draft.carrier?.trucks ?? const <Truck>[];
-    final heading = AppText.sm.on(AppColors.muted);
+    final heading = AppText.label.on(AppColors.muted);
     return Form(
       key: _form,
       child: AppPage(
@@ -66,9 +66,8 @@ class _InvoiceStepState extends ConsumerState<InvoiceStep> {
                 onSelected: (terms) => draft.terms = terms,
               ),
             ],
-            const SizedBox(height: 0),
             AppField(
-                label: 'رقم الفاتورة *',
+                label: 'رقم الفاتورة',
                 controller: draft.invoiceNumber,
                 ltr: true,
                 maxLength: 50,
@@ -77,7 +76,7 @@ class _InvoiceStepState extends ConsumerState<InvoiceStep> {
             for (final item in draft.cars)
               AppField(
                   key: ValueKey(item.car.id),
-                  label: '${item.car.title} …${tail(item.car.chassisNumber)} (د.ع) *',
+                  label: '${item.car.model} ${shortChassis(item.car.chassisNumber)} (د.ع)',
                   controller: item.price,
                   keyboard: TextInputType.number,
                   formatters: const [DinarsInput()],
@@ -92,16 +91,7 @@ class _InvoiceStepState extends ConsumerState<InvoiceStep> {
               requiredMessage: noCarriers ? null : 'اختر شركة النقل',
               onPicked: (carrier) => draft.carrier = carrier,
             ),
-            if (trucks.length > 1)
-              FilterChips<String>(
-                items: [
-                  for (final truck in trucks) (value: truck.plateNumber, label: [?truck.driverName, truck.plateNumber].join(' · ')),
-                ],
-                selected: draft.truckPlate.text,
-                onSelected: (plate) => draft.useTruck(trucks.firstWhere((truck) => truck.plateNumber == plate)),
-              ),
-            AppField(label: 'اسم السائق *', controller: draft.driverName, maxLength: 200, validator: (value) => value.isEmpty ? 'اكتب اسم السائق' : null),
-            AppField(label: 'رقم الشاحنة', controller: draft.truckPlate, hint: 'اختياري', maxLength: 30, action: TextInputAction.done),
+            DriverField(draft),
             AppField(label: 'المخزن المصدر · تلقائي', initialValue: me?.warehouseName, readOnly: true),
             AppField(label: 'أمين المخزن · تلقائي', initialValue: me?.fullName, readOnly: true),
             MergeSemantics(

@@ -135,7 +135,7 @@ class _SaleFormState extends ConsumerState<SaleForm> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 12, children: [
             CarStrip(
                 title: consignment ? '${widget.title} · أمانة' : 'بيع ${widget.title}',
-                chassis: consignment ? '…${tail(widget.chassis)}' : widget.chassis,
+                chassis: consignment ? shortChassis(widget.chassis) : widget.chassis,
                 tone: consignment ? Tone.warn : null),
             if (_previous?.decisionNotes case final notes?) Notice('المطلوب من المبيعات', body: notes),
             if (consignment)
@@ -145,12 +145,13 @@ class _SaleFormState extends ConsumerState<SaleForm> {
             else
               const Notice('أدخل بيانات المشتري كما في البطاقة',
                   body: 'سيظهر للمبيعات أن الاسم والرقم مُدخلان يدوياً', icon: AppIcon.infoCircle),
-            Row(spacing: 8, children: [
-              if (consignment)
-                Expanded(child: _scan('وجه الهوية', _front, _previous?.idFrontFileId, (photo) => _front = photo)),
-              Expanded(child: _scan('ظهر الهوية', _back, _previous?.idBackFileId, (photo) => _back = photo)),
-            ]),
-            const SizedBox(height: 0),
+            // The photo of a card that was read is already here.
+            if (!_locked || widget.back == null)
+              Row(spacing: 8, children: [
+                if (consignment)
+                  Expanded(child: _scan('وجه الهوية', _front, _previous?.idFrontFileId, (photo) => _front = photo)),
+                Expanded(child: _scan('ظهر الهوية', _back, _previous?.idBackFileId, (photo) => _back = photo)),
+              ]),
             AppField(label: 'الاسم الثلاثي${_locked ? '' : ' *'}', controller: _name, readOnly: _locked, maxLength: 200, validator: nameProblem),
             AppField(
                 label: 'رقم البطاقة الوطنية${_locked ? '' : ' *'}',
@@ -161,15 +162,16 @@ class _SaleFormState extends ConsumerState<SaleForm> {
                 validator: nationalIdProblem),
             AppField(
                 label: 'رقم الهاتف *', controller: _phone, hint: '07701234567', keyboard: TextInputType.phone, ltr: true, maxLength: 20, validator: phoneProblem),
-            AppField(label: 'عنوان السكن *', controller: _address, maxLength: 500, validator: addressProblem),
+            AppField(label: consignment ? 'عنوان السكن *' : 'عنوان السكن', controller: _address, maxLength: 500, validator: addressProblem),
             AppField(
-              label: consignment ? 'سعر البيع (اختياري)' : 'سعر البيع للمشتري (د.ع) *',
+              label: consignment ? 'سعر البيع (اختياري)' : 'سعر البيع للمشتري (د.ع)',
               controller: _price,
               keyboard: TextInputType.number,
               formatters: const [DinarsInput()],
               action: TextInputAction.done,
               validator: (value) => (DinarsInput.parse(value) ?? 0) > 0 || (consignment && value.isEmpty) ? null : 'اكتب سعر البيع',
             ),
+            if (_locked) const Text('بيانات البطاقة تُقرأ من الشريحة ولا يمكن تعديلها.', style: AppText.caption),
             if (ref.watch(offersProvider).value case final offers? when offers.isNotEmpty || _offers.isNotEmpty) ...[
               PickerField<Offer>(
                 label: 'العروض والخدمات',
@@ -192,7 +194,6 @@ class _SaleFormState extends ConsumerState<SaleForm> {
                     ),
                 ]),
             ],
-            if (_locked) const Text('بيانات البطاقة تُقرأ من الشريحة ولا يمكن تعديلها.', style: AppText.caption),
           ]),
         ),
       ),

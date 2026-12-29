@@ -54,7 +54,7 @@ class _ReturnCard extends StatelessWidget {
       onTap: () => context.open('/returns/${item.id}'),
       child: Column(spacing: 8, children: [
         Row(spacing: 12, children: [
-          CarPictureBox(item.model),
+          CarPictureBox.wide(item.model),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(item.title, style: AppText.label),

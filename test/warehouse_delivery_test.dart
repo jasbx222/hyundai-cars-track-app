@@ -97,7 +97,7 @@ void main() {
       ])
       ..reply('POST warehouse/releases/s1/return-to-warehouse', null, status: 204);
     await showPage(tester, server, const StoppedPage('s1'), role: 'WarehouseKeeper');
-    await tester.tap(find.text('…482914'));
+    await tester.tap(find.textContaining('482914'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('إرجاع السيارة إلى المخزن'));
     await tester.pumpAndSettle();

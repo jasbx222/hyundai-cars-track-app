@@ -28,16 +28,20 @@ class AuthApi {
 
   Future<Me> me() async => Me.fromJson(await _client.get('auth/me'));
 
-  /// The phone forgets the session even when the server cannot be reached.
-  Future<void> logout() async {
+  /// The phone forgets the session even when the server cannot be reached. [pushToken] ends the notifications of this phone.
+  Future<void> logout({String? pushToken}) async {
     try {
-      if (_client.refreshToken case final token?) await _client.post('auth/logout', {'refreshToken': token});
+      if (_client.refreshToken case final token?) await _client.post('auth/logout', {'refreshToken': token, 'pushToken': ?pushToken});
     } on ApiException {
       // The token stops working on its own when it expires.
     } finally {
       await _client.close();
     }
   }
+
+  /// The server sends the notifications of this account to this phone.
+  Future<void> registerPhone(String pushToken, String platform) =>
+      _client.post('auth/devices', {'pushToken': pushToken, 'platform': platform});
 
   Future<void> changePassword(String current, String replacement) =>
       _client.post('auth/change-password', {'currentPassword': current, 'newPassword': replacement});

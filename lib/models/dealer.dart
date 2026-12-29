@@ -28,6 +28,10 @@ class DealerHome {
     required this.unreadNotifications,
     this.lastPayment,
     this.city,
+    this.address,
+    this.invoiceCount = 0,
+    this.returnsWaiting = 0,
+    this.passwordChangedAt,
   });
 
   factory DealerHome.fromJson(Json json) => DealerHome(
@@ -43,6 +47,10 @@ class DealerHome {
         openInventoryRequests: json.integer('openInventoryRequests'),
         unreadNotifications: json.integer('unreadNotifications'),
         city: json.strOrNull('city'),
+        address: json.strOrNull('address'),
+        invoiceCount: json.integerOrNull('invoiceCount') ?? 0,
+        returnsWaiting: json.integerOrNull('returnsWaiting') ?? 0,
+        passwordChangedAt: json.utcOrNull('passwordChangedAtUtc'),
       );
 
   final String dealerNumber;
@@ -57,6 +65,24 @@ class DealerHome {
   final int openInventoryRequests;
   final int unreadNotifications;
   final String? city;
+  final String? address;
+
+  /// Sales invoices that are still open.
+  final int invoiceCount;
+
+  /// Return requests that wait for the company's answer.
+  final int returnsWaiting;
+  final DateTime? passwordChangedAt;
+}
+
+/// The models and the colours of the dealer's cars.
+class CarOptions {
+  const CarOptions(this.models, this.colors);
+
+  factory CarOptions.fromJson(Json json) => CarOptions((json['models'] as List).cast<String>(), (json['colors'] as List).cast<String>());
+
+  final List<String> models;
+  final List<String> colors;
 }
 
 class SaleOffer {

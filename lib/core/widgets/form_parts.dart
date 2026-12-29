@@ -164,14 +164,16 @@ class PhotoTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final preview = showPhoto ? photo : null;
+    // The four small photos in a row have smaller corners and icons.
+    final large = cardFrame || showPhoto;
     return Semantics(
       button: true,
       label: done ? '$label، تم التصوير' : 'تصوير $label',
       excludeSemantics: true,
       child: Material(
-        color: preview != null ? AppColors.inset : (done ? Tone.success.fill : AppColors.card),
+        color: preview != null ? AppColors.inset : (done ? Tone.success.fill : (cardFrame ? AppColors.bg : AppColors.card)),
         shape: RoundedRectangleBorder(
-          borderRadius: const BorderRadius.all(AppRadius.control),
+          borderRadius: BorderRadius.all(large ? AppRadius.card : AppRadius.control),
           side: BorderSide(color: preview != null ? AppColors.inset : (done ? Tone.success.rim : Tone.info.rim)),
         ),
         clipBehavior: Clip.antiAlias,
@@ -182,18 +184,18 @@ class PhotoTile extends StatelessWidget {
           },
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: height),
-            child: Column(mainAxisAlignment: MainAxisAlignment.center, spacing: 4, children: [
+            child: Column(mainAxisAlignment: MainAxisAlignment.center, spacing: showPhoto && preview == null ? 8 : 4, children: [
               if (preview != null) ...[
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
-                  child: SizedBox(height: height - 40, width: double.infinity, child: TakenPhoto(preview, key: ObjectKey(preview))),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: SizedBox(height: height - 36, width: 148, child: TakenPhoto(preview, key: ObjectKey(preview))),
                 ),
-                Row(mainAxisAlignment: MainAxisAlignment.center, spacing: 6, children: [
+                Row(mainAxisAlignment: MainAxisAlignment.center, spacing: 4, children: [
                   AppIconView(AppIcon.checkCircle, size: 14, color: Tone.success.text),
                   Text(label, style: AppText.caption.on(AppColors.fg)),
                 ]),
               ] else ...[
-                AppIconView(done ? AppIcon.checkCircle : icon, size: 22, color: done ? Tone.success.text : AppColors.highlight),
+                AppIconView(done ? AppIcon.checkCircle : icon, size: large ? 28 : 22, color: done ? Tone.success.text : AppColors.highlight),
                 Text(showPhoto ? 'صوّر $label' : label, textAlign: TextAlign.center, style: AppText.caption.on(AppColors.fg)),
               ],
             ]),

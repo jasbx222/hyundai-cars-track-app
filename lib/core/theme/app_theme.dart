@@ -33,13 +33,16 @@ enum Tone {
   final Color rim;
 }
 
-/// The text styles of the design, under the same names.
+/// The text styles of the design, under the same names. The regular one uses the "Text" weight of the font,
+/// because it is as dark as the regular weight of the design's font.
 abstract final class AppText {
   static const title = TextStyle(fontSize: 18, height: 28 / 18, fontWeight: FontWeight.w700, color: AppColors.fg);
   static const section = TextStyle(fontSize: 16, height: 24 / 16, fontWeight: FontWeight.w700, color: AppColors.fg);
   static const body = TextStyle(fontSize: 16, height: 24 / 16, fontWeight: FontWeight.w400, color: AppColors.fg);
   static const sm = TextStyle(fontSize: 14, height: 21 / 14, fontWeight: FontWeight.w400, color: AppColors.fg);
-  static const label = TextStyle(fontSize: 14, height: 21 / 14, fontWeight: FontWeight.w500, color: AppColors.fg);
+
+  /// "Medium" in the design. The medium weight of its font is as dark as the semi-bold of this one.
+  static const label = TextStyle(fontSize: 14, height: 21 / 14, fontWeight: FontWeight.w600, color: AppColors.fg);
   static const strong = TextStyle(fontSize: 14, height: 21 / 14, fontWeight: FontWeight.w700, color: AppColors.fg);
   static const caption = TextStyle(fontSize: 12, height: 18 / 12, fontWeight: FontWeight.w400, color: AppColors.muted);
   static const figure = TextStyle(fontSize: 21, height: 28 / 21, fontWeight: FontWeight.w700, color: AppColors.fg);
@@ -51,7 +54,6 @@ extension Coloured on TextStyle {
 
 abstract final class AppRadius {
   static const control = Radius.circular(12);
-  static const iconButton = Radius.circular(14);
   static const card = Radius.circular(16);
 }
 

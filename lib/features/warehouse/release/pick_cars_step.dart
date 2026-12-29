@@ -50,7 +50,6 @@ class _PickCarsStepState extends ConsumerState<PickCarsStep> {
       title: 'إخراج سيارة',
       subtitle: 'الخطوة 2 من 3 · السيارات',
       bottom: [
-        AppButton('امسح الشاصي بالكاميرا', kind: ButtonKind.ghost, icon: AppIcon.scan, height: 40, onPressed: _scan),
         AppButton(count == 0 ? 'التالي' : 'التالي (${carCount(count)})', onPressed: count == 0 ? null : () async => widget.onNext()),
       ],
       body: PagedList<Car>(
@@ -60,10 +59,14 @@ class _PickCarsStepState extends ConsumerState<PickCarsStep> {
           const StepBar(step: 2),
           SearchField(initial: _search, onSearch: (text) => setState(() => _search = text)),
         ],
+        below: Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: AppButton('امسح الشاصي بالكاميرا', kind: ButtonKind.ghost, icon: AppIcon.scan, height: 40, onPressed: _scan),
+        ),
         itemBuilder: (car) => CarRow(
           model: car.model,
           title: '${car.title} · ${car.color}',
-          caption: '…${tail(car.chassisNumber)}',
+          caption: shortChassis(car.chassisNumber),
           selected: draft.has(car.id),
           severalAllowed: true,
           onTap: () => draft.toggle(car),

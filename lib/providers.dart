@@ -6,6 +6,8 @@ import 'core/auth/session_store.dart';
 import 'core/config.dart';
 import 'core/device/id_card/id_card_reader.dart';
 import 'core/device/id_card/nfc_id_card_reader.dart';
+import 'core/device/push/firebase_push.dart';
+import 'core/device/push/push_service.dart';
 import 'core/files/files_api.dart';
 import 'features/auth/auth_api.dart';
 import 'features/auth/auth_controller.dart';
@@ -21,6 +23,7 @@ final sessionStoreProvider = Provider<SessionStore>((ref) => const SecureSession
 final apiClientProvider = Provider((ref) => ApiClient(Dio(BaseOptions(baseUrl: AppConfig.apiUrl)), ref.watch(sessionStoreProvider)));
 
 final idCardReaderProvider = Provider<IdCardReader>((ref) => NfcIdCardReader());
+final pushServiceProvider = Provider<PushService>((ref) => PushConfig.isSet ? FirebasePush() : const NoPush());
 
 final authApiProvider = Provider((ref) => AuthApi(ref.watch(apiClientProvider)));
 final filesApiProvider = Provider((ref) => FilesApi(ref.watch(apiClientProvider)));

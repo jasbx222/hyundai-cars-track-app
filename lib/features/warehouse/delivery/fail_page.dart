@@ -132,11 +132,13 @@ class _FailPageState extends ConsumerState<FailPage> {
         const Text('صورة السيارة *', style: AppText.section),
         const SizedBox(height: 12),
         if (_photos.isEmpty)
-          CaptureBox(title: 'التقط صورة السيارة', hint: 'من الكاميرا مباشرة', onTap: _addPhoto)
+          CaptureBox(title: 'التقط صورة السيارة', hint: 'من الكاميرا مباشرة', height: 176, onTap: _addPhoto)
         else
           PhotoStrip(photos: _photos, onAdd: _photos.length < 6 ? _addPhoto : null, onRemove: (photo) => setState(() => _photos.remove(photo))),
-        const SizedBox(height: 20),
-        AppField(label: _reason == DeliveryProblem.other ? 'اكتب السبب *' : 'ملاحظة (اختياري)', controller: _notes, lines: 4, maxLength: 500),
+        const SizedBox(height: 12),
+        Text(_reason == DeliveryProblem.other ? 'اكتب السبب *' : 'ملاحظة (اختياري)', style: AppText.label.on(AppColors.muted)),
+        const SizedBox(height: 12),
+        AppField(hint: 'ماذا حدث؟', controller: _notes, lines: 3, maxLength: 500),
         const SizedBox(height: 12),
         const Notice('يوصل البلاغ للمبيعات فوراً', body: 'مع الصورة والسبب'),
       ];

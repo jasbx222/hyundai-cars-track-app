@@ -19,6 +19,7 @@ import '../../../models/car.dart';
 import '../../../models/enums.dart';
 import '../../../providers.dart';
 import '../../auth/auth_controller.dart';
+import '../../places/branch_field.dart';
 import '../dealer_api.dart';
 import '../dealer_providers.dart';
 import '../../../models/place.dart';
@@ -34,9 +35,11 @@ class NewReturnPage extends ConsumerStatefulWidget {
 }
 
 class _NewReturnPageState extends ConsumerState<NewReturnPage> {
-  static const _shots = ['الأمام', 'الخلف', 'الجانب', 'العداد'];
+  static const _odometerShot = 'العداد';
+  static const _shots = ['الأمام', 'الخلف', 'الجانب', _odometerShot];
+  static const _damageReason = 'ضرر بالسيارة';
   static const _otherReason = 'سبب آخر';
-  static const _reasons = ['لم تُبع خلال المدة', 'ضرر بالسيارة', 'لا تطابق الطلب', 'باتفاق مع الشركة', _otherReason];
+  static const _reasons = ['لم تُبع خلال المدة', _damageReason, 'لا تطابق الطلب', 'باتفاق مع الشركة', _otherReason];
 
   final _form = GlobalKey<FormState>();
   final _photos = <String, XFile>{};
@@ -72,7 +75,7 @@ class _NewReturnPageState extends ConsumerState<NewReturnPage> {
             branchId: _branch?.id,
             reason: _reason == _otherReason ? _otherText.text.trim() : _reason!,
             odometerKm: DinarsInput.parse(_odometer.text),
-            damage: _damage.text.trim().isEmpty ? null : _damage.text.trim(),
+            damage: _reason == _damageReason ? _damage.text.trim() : null,
             photoFileIds: photos,
           ));
     });
@@ -86,15 +89,14 @@ class _NewReturnPageState extends ConsumerState<NewReturnPage> {
     if (_sent) {
       return AppPage(
         title: '',
-        showBack: false,
         bottom: [
           AppButton('متابعة طلباتي', onPressed: () async => context.homeThen('/returns')),
           AppButton('العودة للرئيسية', kind: ButtonKind.secondary, onPressed: () async => context.go('/home')),
         ],
-        body: const Center(
-          child: CenteredMessage(
+        body: const CenteredFirst(first: [
+          CenteredMessage.plain(
               icon: AppIcon.checkCircle, tone: Tone.success, title: 'أُرسل طلب الإرجاع', body: 'بانتظار موافقة الشركة على المبلغ'),
-        ),
+        ]),
       );
     }
     final details = ref.watch(carProvider(widget.carId));
@@ -134,7 +136,6 @@ class _NewReturnPageState extends ConsumerState<NewReturnPage> {
         for (final shot in _shots)
           Expanded(child: PhotoTile(label: shot, photo: _photos[shot], onTaken: (photo) => setState(() => _photos[shot] = photo))),
       ]),
-      const SizedBox(height: 0),
       PickerField<Place>(
         label: 'المخزن',
         value: _warehouse,
@@ -146,14 +147,7 @@ class _NewReturnPageState extends ConsumerState<NewReturnPage> {
           _branch = null;
         }),
       ),
-      PickerField<Place>(
-        label: 'الفرع',
-        value: _branch,
-        hint: _warehouse == null ? 'اختر المخزن أولاً' : 'اختياري',
-        options: _warehouse == null ? null : () => places.branches(_warehouse!.id),
-        labelOf: (place) => place.name,
-        onPicked: (place) => setState(() => _branch = place),
-      ),
+      BranchField(warehouseId: _warehouse?.id, value: _branch, onPicked: (branch) => setState(() => _branch = branch)),
       AppField(label: 'التاجر', initialValue: [?me?.dealerName, ?me?.dealerNumber].join(' · '), readOnly: true),
       PickerField<String>(
         label: 'سبب الإرجاع',
@@ -165,9 +159,12 @@ class _NewReturnPageState extends ConsumerState<NewReturnPage> {
       ),
       if (_reason == _otherReason)
         AppField(label: 'اكتب السبب *', controller: _otherText, maxLength: 1000, validator: (value) => value.isEmpty ? 'اكتب السبب' : null),
-      AppField(
-          label: 'قراءة العداد (كم)', controller: _odometer, hint: 'اختياري', keyboard: TextInputType.number, formatters: const [DinarsInput()], maxLength: 9),
-      AppField(label: 'وصف الضرر', controller: _damage, hint: 'اختياري', maxLength: 1000, action: TextInputAction.done),
+      if (_reason == _damageReason)
+        AppField(label: 'وصف الضرر *', controller: _damage, maxLength: 1000, validator: (value) => value.isEmpty ? 'اكتب ما هو الضرر' : null),
+      // Read it from the photo that was just taken.
+      if (_photos.containsKey(_odometerShot))
+        AppField(
+            label: 'قراءة العداد (كم)', controller: _odometer, hint: 'اختياري', keyboard: TextInputType.number, formatters: const [DinarsInput()], maxLength: 9),
       const Notice('الإرجاع فاتورة أيضاً', body: 'تحدد الشركة المبلغ المخصوم وتصلك فاتورة الإرجاع', tone: Tone.info, icon: AppIcon.infoCircle),
     ]);
   }

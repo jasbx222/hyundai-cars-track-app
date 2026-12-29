@@ -89,21 +89,18 @@ class _StoppedPageState extends ConsumerState<StoppedPage> {
               icon: AppIcon.swap, onPressed: none ? null : () async => setState(() => _returning = true)),
           AppButton('إعادة محاولة التسليم', kind: ButtonKind.secondary, onPressed: none ? null : () => _retry(value)),
         ],
-        body: Center(
-          child: SingleChildScrollView(
-            child: CenteredMessage(
+        body: CenteredFirst(
+          first: [
+            CenteredMessage.plain(
               icon: AppIcon.danger,
               tone: Tone.danger,
               title: 'لم يتم التسليم',
               body: 'وصل البلاغ إلى الشركة وقسم المبيعات. تبقى ${value.stopped.length == 1 ? 'السيارة' : 'السيارات'} «في الطريق» حتى تعود إلى المخزن.',
-              children: [
-                if (value.stopped.length > 1)
-                  ShipmentCarPicker(cars: value.stopped, picked: _cars(value), onChanged: (cars) => setState(() => _picked = cars))
-                else
-                  DeliveryStrip(value, value.stopped),
-              ],
             ),
-          ),
+            if (value.stopped.length > 1)
+              ShipmentCarPicker(cars: value.stopped, picked: _cars(value), onChanged: (cars) => setState(() => _picked = cars)),
+          ],
+          below: [if (value.stopped.length == 1) DeliveryStrip(value, value.stopped)],
         ),
       );
     }
@@ -121,11 +118,10 @@ class _StoppedPageState extends ConsumerState<StoppedPage> {
           children: [
             DeliveryStrip(value, cars),
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 9),
+              padding: const EdgeInsets.symmetric(vertical: 9.5),
               child: Fact('سبب الرجوع', {for (final car in cars) ?car.problem?.label}.join('، ')),
             ),
             const Notice('لا يُسجَّل أي مبلغ على التاجر', body: 'لأنه لم يستلم السيارة', tone: Tone.info, icon: AppIcon.infoCircle),
-            const SizedBox(height: 0),
             PickerField<Place>(
               label: 'المخزن المستلم',
               value: _warehouse,

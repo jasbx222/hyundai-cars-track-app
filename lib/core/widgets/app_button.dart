@@ -83,7 +83,7 @@ class _AppButtonState extends State<AppButton> {
 
 /// The square button of the page header.
 class HeaderButton extends StatelessWidget {
-  const HeaderButton(this.icon, {super.key, required this.label, required this.onPressed, this.dot = false});
+  const HeaderButton(this.icon, {super.key, required this.label, required this.onPressed, this.dot = false, this.radius = AppRadius.card});
 
   final AppIcon icon;
 
@@ -93,6 +93,7 @@ class HeaderButton extends StatelessWidget {
 
   /// The red dot that says something is new.
   final bool dot;
+  final Radius radius;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -100,7 +101,7 @@ class HeaderButton extends StatelessWidget {
         label: label,
         child: Material(
           color: AppColors.card,
-          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(AppRadius.iconButton), side: BorderSide(color: AppColors.input)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(radius), side: const BorderSide(color: AppColors.input)),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onPressed,

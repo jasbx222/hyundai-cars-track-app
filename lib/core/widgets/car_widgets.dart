@@ -46,6 +46,9 @@ class CarPicture extends StatelessWidget {
 class CarPictureBox extends StatelessWidget {
   const CarPictureBox(this.model, {super.key, this.width = 64, this.height = 48, this.pictureWidth = 60, this.pictureHeight = 40});
 
+  const CarPictureBox.wide(String model, {Key? key}) : this(model, key: key, pictureWidth: 64, pictureHeight: 44);
+  const CarPictureBox.large(String model, {Key? key}) : this(model, key: key, width: 72, height: 52, pictureWidth: 72, pictureHeight: 48);
+
   final String model;
   final double width;
   final double height;
@@ -64,7 +67,7 @@ class CarPictureBox extends StatelessWidget {
 
 /// One car on a line: picture, name, a line of details and something at the end.
 class CarRow extends StatelessWidget {
-  const CarRow({super.key, required this.model, required this.title, required this.caption, this.end, this.onTap, this.selected, this.severalAllowed = false});
+  const CarRow({super.key, required this.model, required this.title, required this.caption, this.end, this.onTap, this.selected, this.severalAllowed = false, this.widePicture = false, this.large = false});
 
   final String model;
   final String title;
@@ -78,17 +81,23 @@ class CarRow extends StatelessWidget {
   /// The mark is a square when more than one car can be picked.
   final bool severalAllowed;
 
+  /// The picture fills the width of its box.
+  final bool widePicture;
+
+  /// A row of 80 instead of 72, with a larger picture.
+  final bool large;
+
   @override
   Widget build(BuildContext context) => Semantics(
         selected: selected,
         child: AppCard(
           onTap: onTap,
-          padding: const EdgeInsets.all(12),
+          padding: EdgeInsets.symmetric(horizontal: 12, vertical: large ? 13 : 11),
           fill: selected == true ? AppColors.soft : AppColors.card,
           rim: selected == true ? AppColors.primary : AppColors.rim,
           child: Row(spacing: 12, children: [
             if (selected case final selected?) SelectionDot(selected: selected, square: severalAllowed),
-            CarPictureBox(model),
+            large ? CarPictureBox.large(model) : (widePicture ? CarPictureBox.wide(model) : CarPictureBox(model)),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(title, style: AppText.label, maxLines: 1, overflow: TextOverflow.ellipsis),

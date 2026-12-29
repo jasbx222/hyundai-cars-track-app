@@ -14,7 +14,7 @@ class Timeline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AppCard(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+        padding: const EdgeInsets.all(16),
         child: Column(children: [
           for (final (index, step) in steps.indexed)
             IntrinsicHeight(
@@ -53,7 +53,7 @@ class _Mark extends StatelessWidget {
       decoration: BoxDecoration(color: color ?? AppColors.card, shape: BoxShape.circle, border: color == null ? Border.all(color: AppColors.input) : null),
       child: color == null
           ? null
-          : AppIconView(state == StepState.done ? AppIcon.checkmark : AppIcon.timeCircle, size: 14, color: AppColors.onPrimary),
+          : const AppIconView(AppIcon.checkmark, size: 14, color: AppColors.onPrimary),
     );
   }
 }

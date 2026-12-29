@@ -9,7 +9,7 @@ import 'app_icon.dart';
 class AppField extends StatelessWidget {
   const AppField({
     super.key,
-    required this.label,
+    this.label,
     this.controller,
     this.initialValue,
     this.hint,
@@ -32,7 +32,8 @@ class AppField extends StatelessWidget {
     this.onSubmitted,
   });
 
-  final String label;
+  /// Without a label, give a [hint] that says what to write.
+  final String? label;
   final TextEditingController? controller;
   final String? initialValue;
   final String? hint;
@@ -57,12 +58,14 @@ class AppField extends StatelessWidget {
   final ValueChanged<String>? onSubmitted;
 
   static OutlineInputBorder _border(Color color, [double width = 1]) =>
-      OutlineInputBorder(borderRadius: const BorderRadius.all(AppRadius.card), borderSide: BorderSide(color: color, width: width));
+      OutlineInputBorder(borderRadius: const BorderRadius.all(AppRadius.card), borderSide: BorderSide(color: color, width: width), gapPadding: 0);
 
   @override
   Widget build(BuildContext context) {
     final icon = this.icon;
-    return TextFormField(
+    // The label stands above the box, so the box starts lower.
+    final label = this.label;
+    final field = TextFormField(
       controller: controller,
       initialValue: initialValue,
       readOnly: readOnly || onTap != null,
@@ -82,19 +85,25 @@ class AppField extends StatelessWidget {
       textAlign: ltr ? TextAlign.right : TextAlign.start,
       style: AppText.sm,
       decoration: InputDecoration(
-        labelText: label,
-        labelStyle: AppText.caption,
-        floatingLabelStyle: AppText.caption.copyWith(fontSize: 16),
+        // A label on the border is drawn at three quarters of its size.
+        label: label == null
+            ? null
+            : Container(
+                padding: const EdgeInsets.symmetric(horizontal: 4 / 0.75),
+                color: AppColors.card,
+                child: Text(label, style: AppText.caption.copyWith(fontSize: 12 / 0.75)),
+              ),
         floatingLabelBehavior: FloatingLabelBehavior.always,
-        hintText: hint,
-        hintStyle: AppText.sm.on(AppColors.faint),
+        hint: hint == null ? null : FieldHint(hint!),
         errorText: error,
         errorMaxLines: 3,
         errorStyle: AppText.caption.on(AppColors.danger),
         filled: true,
         fillColor: readOnly ? AppColors.inset : AppColors.card,
         isDense: true,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+        contentPadding: lines > 1
+            ? EdgeInsetsDirectional.fromSTEB(13 - FieldHint.caret, 13, 13, lines == 2 ? 17 : 20)
+            : const EdgeInsetsDirectional.fromSTEB(13 - FieldHint.caret, 11.5, 13, 11.5),
         suffixIconConstraints: const BoxConstraints(minWidth: 44, minHeight: 44),
         suffixIcon: icon == null
             ? null
@@ -107,7 +116,24 @@ class AppField extends StatelessWidget {
         focusedErrorBorder: _border(AppColors.danger, 1.5),
       ),
     );
+    return label == null ? field : Padding(padding: const EdgeInsets.only(top: 8), child: field);
   }
+}
+
+/// The hint of a field, at the place where the text will be.
+class FieldHint extends StatelessWidget {
+  const FieldHint(this.text, {super.key});
+
+  /// A field keeps this much free for its cursor, which moves Arabic text away from the edge.
+  static const caret = 3.0;
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsetsDirectional.only(start: caret),
+        child: Text(text, style: AppText.sm.on(AppColors.faint), maxLines: 1, overflow: TextOverflow.ellipsis),
+      );
 }
 
 /// Turns ٠-٩ into 0-9 while typing.

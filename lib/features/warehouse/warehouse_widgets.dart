@@ -11,10 +11,11 @@ import '../../models/shipment.dart';
 
 /// How many trips went out of the warehouse.
 class TripsCard extends StatelessWidget {
-  const TripsCard({super.key, required this.total, required this.thisMonth});
+  const TripsCard({super.key, this.title = 'عدد النقلات', required this.total, required this.month});
 
+  final String title;
   final int total;
-  final int thisMonth;
+  final String month;
 
   @override
   Widget build(BuildContext context) => MergeSemantics(
@@ -22,12 +23,12 @@ class TripsCard extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           decoration: const BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.all(AppRadius.card)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 8, children: [
-            Text('عدد النقلات', style: AppText.sm.on(AppColors.onPrimary)),
+            Text(title, style: AppText.sm.on(AppColors.onPrimary)),
             Row(crossAxisAlignment: CrossAxisAlignment.end, spacing: 6, children: [
               Text(dinars(total), style: AppText.figure.on(AppColors.onPrimary)),
               Text('نقلة', style: AppText.sm.on(AppColors.onPrimary)),
             ]),
-            Text('هذا الشهر ${thisMonth == 0 ? 'لا يوجد' : tripCount(thisMonth)}', style: AppText.caption.on(AppColors.onPrimary)),
+            Text('هذا الشهر $month', style: AppText.caption.on(AppColors.onPrimary)),
           ]),
         ),
       );
@@ -47,16 +48,17 @@ class ShipmentRow extends StatelessWidget {
     // A car that was not handed over needs the keeper, also while others are still on the road.
     final status = shipment.stopped.isEmpty ? shipment.status : ShipmentStatus.needsAction;
     return CarRow(
+      large: true,
       model: cars.firstOrNull?.model ?? '',
       title: Shipment.nameOf(cars),
-      caption: [shipment.dealerName, if (cars.length == 1) '…${tail(cars.first.chassisNumber)}' else shipment.number].join(' · '),
+      caption: [shipment.dealerName, if (cars.length == 1) shortChassis(cars.first.chassisNumber) else shipment.number].join(' · '),
       end: AppBadge(status == ShipmentStatus.inTransit ? 'في الطريق' : status.label, tone: status.tone),
       onTap: () => context.open('/warehouse/shipments/${shipment.id}${allWait ? '/deliver' : ''}'),
     );
   }
 }
 
-/// The bar that keeps the cars and the dealer in sight during a delivery.
+/// The bar that keeps the cars and the dealer in sight during a delivery. It opens the details of the shipment.
 class DeliveryStrip extends StatelessWidget {
   const DeliveryStrip(this.shipment, this.cars, {super.key});
 
@@ -64,20 +66,24 @@ class DeliveryStrip extends StatelessWidget {
   final List<ShipmentCar> cars;
 
   @override
-  Widget build(BuildContext context) => Container(
-        constraints: const BoxConstraints(minHeight: 56),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: const BoxDecoration(color: AppColors.inset, borderRadius: BorderRadius.all(AppRadius.card)),
-        child: Row(spacing: 12, children: [
-          Expanded(
-            child: Text(cars.length == 1 ? '${cars.first.title} · ${cars.first.color}' : Shipment.nameOf(cars),
-                style: AppText.label, maxLines: 1, overflow: TextOverflow.ellipsis),
-          ),
-          Flexible(
-            child: Text([shipment.dealerName, if (cars.length == 1) '…${tail(cars.first.chassisNumber)}'].join(' · '),
-                style: AppText.caption, maxLines: 1, overflow: TextOverflow.ellipsis),
-          ),
-        ]),
+  Widget build(BuildContext context) => AppCard(
+        onTap: () => context.open('/warehouse/shipments/${shipment.id}'),
+        fill: AppColors.inset,
+        rim: AppColors.inset,
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 38),
+          child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, spacing: 12, children: [
+            Flexible(
+              child: Text(cars.length == 1 ? '${cars.first.title} · ${cars.first.color}' : Shipment.nameOf(cars),
+                  style: AppText.label, maxLines: 1, overflow: TextOverflow.ellipsis),
+            ),
+            Flexible(
+              child: Text([shipment.dealerName, if (cars.length == 1) shortChassis(cars.first.chassisNumber)].join(' · '),
+                  style: AppText.caption, maxLines: 1, overflow: TextOverflow.ellipsis),
+            ),
+          ]),
+        ),
       );
 }
 
@@ -95,7 +101,7 @@ class ShipmentCarPicker extends StatelessWidget {
           CarRow(
             model: car.model,
             title: '${car.title} · ${car.color}',
-            caption: '…${tail(car.chassisNumber)}',
+            caption: shortChassis(car.chassisNumber),
             selected: picked.contains(car.carId),
             severalAllowed: true,
             onTap: () => onChanged(picked.contains(car.carId) ? picked.difference({car.carId}) : {...picked, car.carId}),

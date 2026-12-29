@@ -9,10 +9,11 @@ import 'surfaces.dart';
 
 /// The wide box that asks for the first photo.
 class CaptureBox extends StatelessWidget {
-  const CaptureBox({super.key, required this.title, required this.hint, required this.onTap});
+  const CaptureBox({super.key, required this.title, required this.hint, required this.onTap, this.height = 112});
 
   final String title;
   final String hint;
+  final double height;
   final VoidCallback onTap;
 
   @override
@@ -22,18 +23,22 @@ class CaptureBox extends StatelessWidget {
           onTap: onTap,
           fill: AppColors.bg,
           rim: Tone.info.rim,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: Column(spacing: 6, children: [
-            Container(
-              width: 48,
-              height: 48,
-              alignment: Alignment.center,
-              decoration: const BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.all(AppRadius.card)),
-              child: const AppIconView(AppIcon.cloudUpload, size: 24),
-            ),
-            Text(title, style: AppText.label),
-            Text(hint, style: AppText.caption),
-          ]),
+          padding: EdgeInsets.zero,
+          child: Container(
+            constraints: BoxConstraints(minHeight: height - 2),
+            alignment: Alignment.center,
+            child: Column(mainAxisSize: MainAxisSize.min, spacing: 8, children: [
+              Container(
+                width: 48,
+                height: 48,
+                alignment: Alignment.center,
+                decoration: const BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.all(AppRadius.card)),
+                child: const AppIconView(AppIcon.cloudUpload, size: 24),
+              ),
+              Text(title, style: AppText.label),
+              Text(hint, style: AppText.caption),
+            ]),
+          ),
         ),
       );
 }

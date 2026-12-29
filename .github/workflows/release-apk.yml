@@ -33,6 +33,12 @@ jobs:
         env:
           INPUT_API_URL: ${{ inputs.api_url }}
           VAR_API_URL: ${{ vars.API_URL }}
+          # Optional repository variables. Without them the APK is built without phone notifications.
+          FIREBASE: >-
+            --dart-define=FIREBASE_PROJECT_ID=${{ vars.FIREBASE_PROJECT_ID }}
+            --dart-define=FIREBASE_SENDER_ID=${{ vars.FIREBASE_SENDER_ID }}
+            --dart-define=FIREBASE_APP_ID=${{ vars.FIREBASE_APP_ID }}
+            --dart-define=FIREBASE_API_KEY=${{ vars.FIREBASE_API_KEY }}
         run: |
           # A release build only starts with an https server address (lib/core/config.dart).
           # Until the server is deployed, a placeholder lets the app open without reaching any server.
@@ -40,7 +46,7 @@ jobs:
           case "$API_URL" in https://*) ;; *) echo "::error::API_URL must start with https://"; exit 1 ;; esac
           echo "Building with API_URL=$API_URL"
           echo "API_URL=$API_URL" >> "$GITHUB_ENV"
-          flutter build apk --release --dart-define=API_URL="$API_URL"
+          flutter build apk --release --dart-define=API_URL="$API_URL" $FIREBASE
           cp build/app/outputs/flutter-apk/app-release.apk hyundai-track.apk
       - name: Publish release
         env:

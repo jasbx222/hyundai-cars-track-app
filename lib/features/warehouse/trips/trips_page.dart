@@ -27,7 +27,7 @@ class TripsPage extends ConsumerWidget {
         key: ValueKey(ref.watch(dataVersionProvider)),
         load: (page) => ref.read(warehouseApiProvider).trips(page: page),
         onRefresh: () => ref.invalidate(warehouseHomeProvider),
-        header: [if (home != null) TripsCard(total: home.tripsTotal, thisMonth: home.tripsThisMonth)],
+        header: [if (home != null) TripsCard(total: home.tripsTotal, month: home.tripsThisMonth == 0 ? 'لا يوجد' : '${home.tripsThisMonth}')],
         groupOf: (trip) => monthName(trip.occurredAt),
         groupBuilder: _Month.new,
         empty: const CenteredMessage(icon: AppIcon.swap, title: 'لا توجد نقلات بعد', body: 'تظهر هنا كل سيارة تخرج من المخزن أو ترجع إليه'),
@@ -59,9 +59,10 @@ class _Month extends StatelessWidget {
   Widget build(BuildContext context) {
     final journeys = _journeys;
     return AppCard(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+        padding: const EdgeInsets.all(16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(monthName(trips.first.occurredAt), style: AppText.section),
+          const SizedBox(height: 4),
           for (final (index, journey) in journeys.indexed)
             _TripRow(journey, last: index == journeys.length - 1),
         ]),
@@ -89,7 +90,7 @@ class _TripRow extends StatelessWidget {
             IconTile(trip.isBack ? AppIcon.swap : AppIcon.upload, tone: trip.isBack ? Tone.warn : Tone.info, size: 36, iconSize: 18),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(cars.length == 1 ? '${trip.model} …${tail(trip.chassisNumber)}' : withOthers(trip.model, cars.length),
+                Text(cars.length == 1 ? '${trip.model} ${shortChassis(trip.chassisNumber)}' : withOthers(trip.model, cars.length),
                     style: AppText.label, maxLines: 1, overflow: TextOverflow.ellipsis),
                 Text('من ${trip.from} إلى ${trip.to}', style: AppText.caption, maxLines: 1, overflow: TextOverflow.ellipsis),
               ]),

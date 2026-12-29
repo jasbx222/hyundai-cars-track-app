@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../api/api_exception.dart';
@@ -17,8 +19,10 @@ class AppPage extends StatelessWidget {
     this.bottom = const [],
     this.onRefresh,
     this.showBack = true,
+    this.onTitle,
   });
 
+  /// Empty on the pages that only say that a step is finished: they have no header.
   final String title;
   final String? subtitle;
   final List<Widget> actions;
@@ -29,6 +33,9 @@ class AppPage extends StatelessWidget {
   final List<Widget> bottom;
   final Future<void> Function()? onRefresh;
   final bool showBack;
+
+  /// For the greeting, which opens the account of the person.
+  final VoidCallback? onTitle;
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +52,8 @@ class AppPage extends StatelessWidget {
     return Scaffold(
       body: SafeArea(
         child: Column(children: [
-          PageHeader(title: title, subtitle: subtitle, actions: actions, showBack: showBack && Navigator.canPop(context)),
+          if (title.isNotEmpty) 
+            PageHeader(title: title, subtitle: subtitle, actions: actions, onTitle: onTitle, showBack: showBack && Navigator.canPop(context)),
           Expanded(child: content),
         ]),
       ),
@@ -54,8 +62,9 @@ class AppPage extends StatelessWidget {
           ? null
           : SafeArea(
               top: false,
+              minimum: const EdgeInsets.only(bottom: 12),
               child: Padding(
-                padding: EdgeInsets.fromLTRB(16, 8, 16, 16 + MediaQuery.viewInsetsOf(context).bottom),
+                padding: EdgeInsets.fromLTRB(16, 12, 16, 4 + MediaQuery.viewInsetsOf(context).bottom),
                 child: Column(mainAxisSize: MainAxisSize.min, spacing: 8, children: bottom),
               ),
             ),
@@ -63,12 +72,37 @@ class AppPage extends StatelessWidget {
   }
 }
 
+/// Shows one thing in the middle of the visible page, and the details below it when the person scrolls.
+class CenteredFirst extends StatelessWidget {
+  const CenteredFirst({super.key, required this.first, this.below = const []});
+
+  /// 24 apart.
+  final List<Widget> first;
+
+  /// 12 apart.
+  final List<Widget> below;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (_, page) => ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 8), children: [
+          ConstrainedBox(
+            constraints: BoxConstraints(minHeight: math.max(0, page.maxHeight - 16)),
+            child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 24, children: first),
+          ),
+          // Out of sight until the person scrolls.
+          if (below.isNotEmpty) const SizedBox(height: 12),
+          for (final child in below) Padding(padding: const EdgeInsets.only(bottom: 12), child: child),
+        ]),
+      );
+}
+
 class PageHeader extends StatelessWidget {
-  const PageHeader({super.key, required this.title, this.subtitle, this.actions = const [], this.showBack = false});
+  const PageHeader({super.key, required this.title, this.subtitle, this.actions = const [], this.onTitle, this.showBack = false});
 
   final String title;
   final String? subtitle;
   final List<Widget> actions;
+  final VoidCallback? onTitle;
   final bool showBack;
 
   @override
@@ -79,10 +113,14 @@ class PageHeader extends StatelessWidget {
           child: Row(spacing: 12, children: [
             if (showBack) HeaderButton(AppIcon.arrowRight, label: 'رجوع', onPressed: () => Navigator.maybePop(context)),
             Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              child: GestureDetector(
+                onTap: onTitle,
+                behavior: HitTestBehavior.opaque,
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Semantics(header: true, child: Text(title, style: AppText.title, maxLines: 1, overflow: TextOverflow.ellipsis)),
                 if (subtitle case final subtitle?) Text(subtitle, style: AppText.caption, maxLines: 1, overflow: TextOverflow.ellipsis),
-              ]),
+                ]),
+              ),
             ),
             if (actions.isNotEmpty) Row(mainAxisSize: MainAxisSize.min, spacing: 8, children: actions),
           ]),
@@ -92,23 +130,29 @@ class PageHeader extends StatelessWidget {
 
 /// A picture, a title and a line of text in the middle of the page: empty lists, failures and finished steps.
 class CenteredMessage extends StatelessWidget {
-  const CenteredMessage({super.key, required this.title, this.body, this.icon = AppIcon.infoCircle, this.tone = Tone.info, this.children = const []});
+  const CenteredMessage({super.key, required this.title, this.body, this.icon = AppIcon.infoCircle, this.tone = Tone.info, this.children = const []})
+      : _padding = const EdgeInsets.symmetric(horizontal: 16, vertical: 32);
+
+  /// Without the space around it, for a page that sets its own.
+  const CenteredMessage.plain({super.key, required this.title, this.body, this.icon = AppIcon.infoCircle, this.tone = Tone.info, this.children = const []})
+      : _padding = EdgeInsets.zero;
 
   final String title;
   final String? body;
   final AppIcon icon;
   final Tone tone;
   final List<Widget> children;
+  final EdgeInsets _padding;
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 32),
+        padding: _padding,
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           IconTile(icon, tone: tone, size: 96, iconSize: 48, circle: true),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           Text(title, textAlign: TextAlign.center, style: AppText.title),
           if (body case final body?) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: 12),
             Text(body, textAlign: TextAlign.center, style: AppText.sm.on(AppColors.muted)),
           ],
           for (final child in children) ...[const SizedBox(height: 16), child],

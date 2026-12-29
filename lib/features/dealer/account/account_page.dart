@@ -26,6 +26,7 @@ class DealerAccountPage extends ConsumerWidget {
     final home = ref.watch(dealerHomeProvider).value;
     final name = me.dealerName ?? me.fullName;
     final unread = home?.unreadNotifications ?? 0;
+    final place = [?home?.city, ?home?.address].join('، ');
     return AppPage(
       title: 'حسابي',
       onRefresh: () => reload(context, ref, dealerHomeProvider.future),
@@ -38,7 +39,7 @@ class DealerAccountPage extends ConsumerWidget {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(name, style: AppText.section),
-                Text(['تاجر رقم ${me.dealerNumber ?? me.userName}', ?home?.city].join(' · '), style: AppText.caption),
+                Text(['تاجر رقم ${me.dealerNumber ?? me.userName}', if (place.isNotEmpty) place].join(' · '), style: AppText.caption),
               ]),
             ),
           ]),
@@ -60,17 +61,34 @@ class DealerAccountPage extends ConsumerWidget {
             MenuRow(
               icon: AppIcon.receipt,
               title: 'الفواتير والأمانات',
-              caption: home == null ? 'المبالغ والاستحقاق' : 'لديك ${carCount(home.onConsignment)} أمانة',
+              caption: home == null
+                  ? 'المبالغ والاستحقاق'
+                  : '${countOf(home.invoiceCount, one: 'فاتورة واحدة', two: 'فاتورتان', few: 'فواتير', many: 'فاتورة')} · ${home.onConsignment} أمانة',
               onTap: () => context.open('/account/statement?tab=invoices'),
             ),
-            MenuRow(icon: AppIcon.swap, title: 'طلبات الإرجاع', caption: 'متابعة الطلبات أو طلب جديد', onTap: () => context.open('/returns')),
+            MenuRow(
+                icon: AppIcon.swap,
+                title: 'طلبات الإرجاع',
+                caption: switch (home?.returnsWaiting ?? 0) {
+                  0 => 'متابعة الطلبات أو طلب جديد',
+                  1 => 'طلب بانتظار الموافقة',
+                  final count => '${countOf(count, one: '', two: 'طلبان', few: 'طلبات', many: 'طلباً')} بانتظار الموافقة',
+                },
+                onTap: () => context.open('/returns')),
             MenuRow(
                 icon: AppIcon.notification,
                 title: 'الإشعارات',
                 caption: unread == 0 ? 'لا يوجد جديد' : '$unread غير مقروءة',
                 onTap: () => context.open('/notifications')),
             MenuRow(
-                icon: AppIcon.lock, title: 'تغيير كلمة المرور', caption: 'تنتهي الجلسات الأخرى بعد التغيير', last: true, onTap: () => context.open('/password')),
+                icon: AppIcon.lock,
+                title: 'تغيير كلمة المرور',
+                caption: switch (home?.passwordChangedAt) {
+                  final at? => 'آخر تغيير ${daysBefore(-daysUntil(baghdad(at)))}',
+                  null => 'تنتهي الجلسات الأخرى بعد التغيير',
+                },
+                last: true,
+                onTap: () => context.open('/password')),
           ]),
         ),
         const LogoutButton(),

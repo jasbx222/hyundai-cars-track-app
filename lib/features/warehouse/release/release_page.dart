@@ -133,37 +133,31 @@ class _ReleasedState extends ConsumerState<_Released> {
     final one = draft.cars.length == 1;
     return AppPage(
       title: '',
-      showBack: false,
       bottom: [
         AppButton('عرض مستند النقل', icon: AppIcon.document, onPressed: () async => context.homeThen('/warehouse/documents/${release.documentId}')),
         AppButton('العودة للرئيسية', kind: ButtonKind.secondary, onPressed: () async => context.go('/warehouse')),
       ],
-      body: Center(
-        child: SingleChildScrollView(
-          child: CenteredMessage(
-            icon: AppIcon.checkCircle,
-            tone: Tone.success,
-            title: one ? 'السيارة في الطريق' : 'السيارات في الطريق',
-            body: '${carCount(draft.cars.length)} إلى ${draft.dealer!.name}',
-            children: [
-              if (!draft.photosLinked)
-                Column(spacing: 8, children: [
-                  const Notice('لم تُحفظ كل الصور', body: 'خرجت السيارات، لكن انقطع الاتصال قبل حفظ صورها'),
-                  AppButton('إعادة إرسال الصور', kind: ButtonKind.secondary, icon: AppIcon.refreshRight, onPressed: () async {
-                    if (await attempt(context, () => draft.linkPhotos(ref.read(warehouseApiProvider))) && mounted) setState(() {});
-                  }),
-                ]),
-              FactCard(facts: [
-                Fact('مستند النقل', release.documentNumber, ltr: true),
-                if (draft.carrier case final carrier?) Fact('شركة النقل', carrier.name),
-                Fact('السائق', draft.driverName.text.trim()),
-                Fact('الفاتورة', draft.invoiceNumber.text.trim(), ltr: true),
-                Fact('المجموع', dinarsWithUnit(draft.total)),
-              ]),
-            ],
-          ),
+      body: CenteredFirst(first: [
+        CenteredMessage.plain(
+          icon: AppIcon.checkCircle,
+          tone: Tone.success,
+          title: one ? 'السيارة في الطريق' : 'السيارات في الطريق',
+          body: '${carCount(draft.cars.length)} إلى ${draft.dealer!.name}',
         ),
-      ),
+        if (!draft.photosLinked)
+          Column(spacing: 8, children: [
+            const Notice('لم تُحفظ كل الصور', body: 'خرجت السيارات، لكن انقطع الاتصال قبل حفظ صورها'),
+            AppButton('إعادة إرسال الصور', kind: ButtonKind.secondary, icon: AppIcon.refreshRight, onPressed: () async {
+              if (await attempt(context, () => draft.linkPhotos(ref.read(warehouseApiProvider))) && mounted) setState(() {});
+            }),
+          ]),
+        FactCard(facts: [
+          Fact('مستند النقل', release.documentNumber, ltr: true),
+          if (draft.carrier case final carrier?) Fact('شركة النقل', carrier.name) else Fact('السائق', draft.driverName.text.trim()),
+          Fact('الفاتورة', draft.invoiceNumber.text.trim(), ltr: true),
+          Fact('المجموع', dinarsWithUnit(draft.total)),
+        ]),
+      ]),
     );
   }
 }

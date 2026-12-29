@@ -17,33 +17,32 @@ class BalanceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final advance = balance.isAdvance;
-    final color = advance ? Tone.success.text : AppColors.onPrimary;
     final amount = dinars(balance.amount.abs());
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: advance ? Tone.success.fill : AppColors.primary,
-        border: advance ? Border.all(color: Tone.success.rim) : null,
+        color: advance ? AppColors.success : AppColors.primary,
         borderRadius: const BorderRadius.all(AppRadius.card),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 8, children: [
         Text(
             switch (balance.sign) {
               BalanceSign.owed => 'المطلوب منك للشركة',
-              BalanceSign.advance => 'دفعت مقدماً للشركة',
+              BalanceSign.advance => 'رصيدك المدفوع مقدماً',
               BalanceSign.settled => 'حسابك مسدد بالكامل',
             },
-            style: AppText.sm.on(color)),
+            style: AppText.sm.on(AppColors.onPrimary)),
         MergeSemantics(
           child: Row(crossAxisAlignment: CrossAxisAlignment.end, spacing: 6, children: [
-            Flexible(child: FittedBox(child: Text(advance ? '($amount)' : amount, style: AppText.figure.on(color)))),
-            Text('د.ع', style: AppText.sm.on(color)),
+            Flexible(child: FittedBox(child: Text(advance ? '($amount)' : amount, style: AppText.figure.on(AppColors.onPrimary)))),
+            Text('د.ع', style: AppText.sm.on(AppColors.onPrimary)),
           ]),
         ),
-        Text(note, style: AppText.caption.on(advance ? AppColors.muted : AppColors.onPrimary)),
+        Text(note, style: AppText.caption.on(AppColors.onPrimary)),
         if (onStatement case final open?)
           Material(
-            color: AppColors.highlight,
+            // On the green of an advance the blue would not fit.
+            color: advance ? Colors.black.withValues(alpha: 0.18) : AppColors.highlight,
             borderRadius: const BorderRadius.all(AppRadius.control),
             clipBehavior: Clip.antiAlias,
             child: InkWell(

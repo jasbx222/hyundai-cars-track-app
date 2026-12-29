@@ -77,6 +77,15 @@ void main() {
     expect((camera.photos, phone.waits), (1, 4));
   });
 
+  testWidgets('a reading can be cancelled and started again', (tester) async {
+    final phone = MadeUpPhone([], waitsForever: true);
+    await sell(tester, phone);
+    await waitFor(tester, find.text('جارٍ قراءة البطاقة…'));
+    await tester.tap(find.text('إلغاء'));
+    await waitFor(tester, find.text('فتح الكاميرا'));
+    expect(phone.endings, isNotEmpty);
+  });
+
   testWidgets('without NFC the dealer types the data', (tester) async {
     await sell(tester, MadeUpPhone([], nfc: NfcAvailability.notSupported));
     await waitFor(tester, find.text('أدخل بيانات المشتري كما في البطاقة'));

@@ -1,4 +1,5 @@
 // ignore_for_file: implementation_imports
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -131,10 +132,14 @@ class MadeUpCard {
 
 /// A phone on whose back the cards of [cards] are put, one at each wait. The last one stays.
 class MadeUpPhone implements NfcDriver {
-  MadeUpPhone(this.cards, {this.nfc = NfcAvailability.available});
+  MadeUpPhone(this.cards, {this.nfc = NfcAvailability.available, this.waitsForever = false});
 
   final List<MadeUpCard> cards;
   final NfcAvailability nfc;
+
+  /// No card comes until the reading is cancelled.
+  final bool waitsForever;
+  final _stopped = Completer<NfcTag>();
   int waits = 0;
   final endings = <String?>[];
 
@@ -146,6 +151,7 @@ class MadeUpPhone implements NfcDriver {
   @override
   Future<NfcTag> poll({required Duration timeout, required String iosMessage, Duration? androidPresenceCheckDelay}) async {
     waits++;
+    if (waitsForever) return _stopped.future;
     if (cards.isEmpty) throw const CardTransportException('No card came');
     return const NfcTag(id: '08AABBCC', isIsoDep: true);
   }
@@ -154,7 +160,10 @@ class MadeUpPhone implements NfcDriver {
   Future<Uint8List> transceive(Uint8List command, Duration timeout) => _card.transmit(command);
 
   @override
-  Future<void> finish({String? iosMessage, String? iosError}) async => endings.add(iosError ?? iosMessage);
+  Future<void> finish({String? iosMessage, String? iosError}) async {
+    endings.add(iosError ?? iosMessage);
+    if (waitsForever && !_stopped.isCompleted) _stopped.completeError(const CardTransportException('Stopped'));
+  }
 
   @override
   Future<void> setIosMessage(String message) async {}

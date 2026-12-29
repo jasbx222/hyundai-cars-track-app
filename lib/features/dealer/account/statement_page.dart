@@ -51,6 +51,8 @@ class _StatementPageState extends ConsumerState<StatementPage> {
     );
     return AppPage(
       title: 'كشف الحساب',
+      // Part of the account tab, whose button in the bar leads back.
+      showBack: false,
       actions: [
         HeaderButton(AppIcon.download, label: 'حفظ PDF', onPressed: () => savePdf(context, name, api.statementPdf)),
         HeaderButton(AppIcon.share, label: 'مشاركة PDF', onPressed: () => sharePdf(context, name, api.statementPdf)),
@@ -84,7 +86,7 @@ class _StatementPageState extends ConsumerState<StatementPage> {
           note: statement.overdue > 0
               ? 'متأخر أكثر من 3 أشهر: ${dinarsWithUnit(statement.overdue)}'
               : statement.current.isAdvance
-                  ? 'يُحسب لك من فواتيرك القادمة'
+                  ? 'يُخصم من فواتيرك القادمة'
                   : 'لا توجد مبالغ متأخرة',
         ),
         const SizedBox(height: 12),
@@ -112,13 +114,13 @@ class _StatementPageState extends ConsumerState<StatementPage> {
         if (statement.consignments.isEmpty)
           const CenteredMessage(icon: AppIcon.store, title: 'لا توجد سيارات أمانة')
         else ...[
-          Notice('سيارات الأمانة: ${statement.consignments.length}', body: 'لا يُحسب مبلغها عليك حتى تُباع', tone: Tone.info, icon: AppIcon.infoCircle),
+          Notice(_consignmentCount(statement.consignments.length), body: 'لا يُحسب مبلغها عليك حتى تُباع', tone: Tone.info, icon: AppIcon.infoCircle),
           for (final car in statement.consignments) ...[
             const SizedBox(height: 12),
             CarRow(
               model: car.model,
               title: car.title,
-              caption: '${daysAgo(car.days)} · ${car.invoiceNumber}',
+              caption: '${isolated(car.invoiceNumber)} · ${daysAgo(car.days)}',
               end: const AppBadge('أمانة', tone: Tone.warn),
               onTap: () => context.open('/cars/${car.carId}'),
             ),
@@ -126,6 +128,12 @@ class _StatementPageState extends ConsumerState<StatementPage> {
         ],
       ];
 }
+
+String _consignmentCount(int count) => switch (count) {
+      1 => 'سيارة أمانة واحدة',
+      _ when count % 100 >= 2 && count % 100 <= 10 => '$count سيارات أمانة',
+      _ => '$count سيارة أمانة',
+    };
 
 class _Total extends StatelessWidget {
   const _Total(this.label, this.amount, this.color);
@@ -153,10 +161,10 @@ class _EntryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (icon, tone, word) = switch (entry.kind) {
-      LedgerEntryKind.carDebit => (AppIcon.store, Tone.info, 'فاتورة'),
-      LedgerEntryKind.payment => (AppIcon.walletIncome, Tone.success, 'سند'),
-      LedgerEntryKind.returnCredit => (AppIcon.swap, Tone.warn, 'فاتورة إرجاع'),
+    final (icon, tone, source) = switch (entry.kind) {
+      LedgerEntryKind.carDebit => (AppIcon.store, Tone.info, 'فاتورة ${isolated(shortNumber(entry.reference))}'),
+      LedgerEntryKind.payment => (AppIcon.walletIncome, Tone.success, 'سند ${isolated(entry.reference)}'),
+      LedgerEntryKind.returnCredit => (AppIcon.swap, Tone.warn, 'حسب الاتفاق'),
     };
     final credit = entry.credit > 0;
     return Container(
@@ -168,7 +176,7 @@ class _EntryRow extends StatelessWidget {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(entry.title, style: AppText.label, maxLines: 2, overflow: TextOverflow.ellipsis),
-            Text('$word ${entry.reference} · ${day(entry.date)}', style: AppText.caption),
+            Text('$source · ${dayInYear(entry.date)}', style: AppText.caption),
           ]),
         ),
         Text('${credit ? '−' : '+'}${dinars(credit ? entry.credit : entry.debit)}',
@@ -230,8 +238,7 @@ class InvoiceCard extends StatelessWidget {
         FactRows(compact: true, [
           Fact('التاريخ', day(invoice.issueDate)),
           Fact('الإجمالي', invoice.total == 0 ? '—' : dinars(invoice.total)),
-          Fact('المتبقي للتسديد', debt ? dinars(invoice.outstanding) : '—'),
-          if (invoice.kind != InvoiceKind.$return) Fact('قيمة السيارات غير المباعة', waiting ? '—' : dinars(invoice.unsoldValue)),
+          Fact('المتبقي', debt ? dinars(invoice.outstanding) : '—'),
           Fact('الاستحقاق', invoice.nextDueDate == null ? '—' : day(invoice.nextDueDate!), color: invoice.isOverdue ? AppColors.danger : null),
         ]),
       ]),

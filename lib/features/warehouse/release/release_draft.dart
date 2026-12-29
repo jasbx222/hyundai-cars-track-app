@@ -82,7 +82,7 @@ class ReleaseDraft extends ChangeNotifier {
 
   void _useTruck(Truck truck) {
     truckPlate.text = truck.plateNumber;
-    if (truck.driverName case final name?) driverName.text = name;
+    driverName.text = truck.driverName ?? '';
   }
 
   /// Photos go up first: if one fails, nothing has left the warehouse yet. A second try sends only what is missing.

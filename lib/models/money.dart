@@ -147,7 +147,8 @@ class StatementEntry {
     required this.debit,
     required this.credit,
     required this.balance,
-    this.car,
+    this.model,
+    this.modelYear,
   });
 
   factory StatementEntry.fromJson(Json json) => StatementEntry(
@@ -158,7 +159,8 @@ class StatementEntry {
         debit: json.integer('debit'),
         credit: json.integer('credit'),
         balance: json.object('balance', Balance.fromJson),
-        car: switch (json.strOrNull('model')) { final model? => carTitle(model, json.integerOrNull('modelYear')), null => null },
+        model: json.strOrNull('model'),
+        modelYear: json.integerOrNull('modelYear'),
       );
 
   final DateTime date;
@@ -169,12 +171,13 @@ class StatementEntry {
   final int credit;
   final Balance balance;
 
-  /// The car of the movement, such as توسان 2026.
-  final String? car;
+  /// The car of the movement.
+  final String? model;
+  final int? modelYear;
 
-  String get title => switch ((kind, car)) {
-        (LedgerEntryKind.carDebit, final car?) => car,
-        (LedgerEntryKind.returnCredit, final car?) => 'إرجاع $car',
+  String get title => switch ((kind, model)) {
+        (LedgerEntryKind.carDebit, final model?) => carTitle(model, modelYear),
+        (LedgerEntryKind.returnCredit, final model?) => 'إرجاع $model',
         _ => description,
       };
 }

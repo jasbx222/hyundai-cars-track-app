@@ -19,6 +19,7 @@ DealerApi _api(Ref ref) {
 final dealerHomeProvider = FutureProvider.autoDispose<DealerHome>((ref) => _api(ref).home());
 final heldCarsPreviewProvider = FutureProvider.autoDispose<Paged<DealerCar>>((ref) => _api(ref).cars(CarTab.held, pageSize: 3));
 final carCountsProvider = FutureProvider.autoDispose<DealerCarCounts>((ref) => _api(ref).carCounts());
+final carOptionsProvider = FutureProvider.autoDispose<CarOptions>((ref) => _api(ref).carOptions());
 final carProvider = FutureProvider.autoDispose.family<CarDetails, String>((ref, id) => _api(ref).car(id));
 
 final shipmentProvider = FutureProvider.autoDispose.family<Shipment, String>((ref, id) => _api(ref).shipment(id));

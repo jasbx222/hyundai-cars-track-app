@@ -86,6 +86,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 ),
                 const SizedBox(height: 24),
                 Text(type.slogan, style: AppText.figure),
+                const SizedBox(height: 4),
                 Text('${type.appName} — ${type.loginHint}', style: AppText.sm.on(AppColors.muted)),
                 const SizedBox(height: 16),
                 SegmentedTabs(
@@ -96,7 +97,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     _error = null;
                   }),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
                 AppField(
                   label: type.userNameLabel,
                   controller: _userName,
@@ -105,7 +106,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   maxLength: 100,
                   validator: (value) => value.isEmpty ? 'اكتب ${type.userNameLabel}' : null,
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
                 AppField(
                   label: 'كلمة المرور',
                   controller: _password,
@@ -119,8 +120,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   validator: (value) => value.isEmpty ? 'اكتب كلمة المرور' : null,
                   onSubmitted: (_) => _login(),
                 ),
-                if (_error case final error?) ...[const SizedBox(height: 16), Notice(error, tone: Tone.danger)],
-                const SizedBox(height: 16),
+                if (_error case final error?) ...[const SizedBox(height: 12), Notice(error, tone: Tone.danger)],
+                const SizedBox(height: 12),
                 AppButton('دخول', onPressed: _login),
               ]),
             ),

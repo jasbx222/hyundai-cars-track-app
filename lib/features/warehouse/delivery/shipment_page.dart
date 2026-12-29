@@ -47,7 +47,7 @@ class ShipmentPage extends ConsumerWidget {
             CarRow(
               model: car.model,
               title: '${car.title} · ${car.color}',
-              caption: ['…${tail(car.chassisNumber)}', if (car.odometerKm case final km?) '${dinars(km)} كم'].join(' · '),
+              caption: [shortChassis(car.chassisNumber), if (car.odometerKm case final km?) '${dinars(km)} كم'].join(' · '),
               end: AppBadge(car.status == ShipmentLineStatus.inTransit ? 'في الطريق' : car.status.label, tone: car.status.tone),
               onTap: () => context.open('/warehouse/cars/${car.carId}'),
             ),

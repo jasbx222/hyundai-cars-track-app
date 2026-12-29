@@ -1,8 +1,16 @@
+import java.util.Base64
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// The values given with --dart-define. A notification can start the app without its screens, and Firebase needs them then too.
+val dartDefines: Map<String, String> = (project.findProperty("dart-defines") as String?).orEmpty()
+    .split(",").filter { it.isNotEmpty() }
+    .map { String(Base64.getDecoder().decode(it)) }
+    .associate { it.substringBefore("=") to it.substringAfter("=") }
 
 android {
     namespace = "iq.hyundai.hyundai_track"
@@ -12,6 +20,10 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        resValues = true
     }
 
     defaultConfig {
@@ -27,6 +39,13 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+
+        mapOf(
+            "google_app_id" to "FIREBASE_APP_ID",
+            "google_api_key" to "FIREBASE_API_KEY",
+            "gcm_defaultSenderId" to "FIREBASE_SENDER_ID",
+            "project_id" to "FIREBASE_PROJECT_ID",
+        ).forEach { (resource, define) -> dartDefines[define]?.takeIf { it.isNotEmpty() }?.let { resValue("string", resource, it) } }
     }
 
     buildTypes {

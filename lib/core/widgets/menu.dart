@@ -14,7 +14,7 @@ class NameMark extends StatelessWidget {
   Widget build(BuildContext context) => CircleAvatar(
         radius: radius,
         backgroundColor: AppColors.soft,
-        child: Text(initialOf(name), style: (radius > 24 ? AppText.section : AppText.label).on(AppColors.highlight)),
+        child: Text(initialOf(name), style: AppText.label.on(AppColors.highlight)),
       );
 }
 
@@ -51,7 +51,7 @@ class MenuRow extends StatelessWidget {
                   Text(caption, style: AppText.caption),
                 ]),
               ),
-              const AppIconView(AppIcon.chevronLeft, size: 16, color: AppColors.muted),
+              const AppIconView(AppIcon.chevronLeft, size: 16, color: AppColors.faint),
             ]),
           ),
         ),

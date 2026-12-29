@@ -52,7 +52,7 @@ class _PhotosStepState extends ConsumerState<PhotosStep> {
           child: PhotoTile(
             label: _names[kind]!,
             photo: item.photos[kind],
-            height: 122,
+            height: 128,
             showPhoto: true,
             onTaken: (photo) {
               item.photos[kind] = photo;
@@ -64,7 +64,7 @@ class _PhotosStepState extends ConsumerState<PhotosStep> {
       key: _form,
       child: AppPage(
         title: count == 1 ? 'صور السيارة' : 'صور السيارة ${widget.index + 1} من $count',
-        subtitle: '${item.car.title} · …${tail(item.car.chassisNumber)}',
+        subtitle: '${item.car.title} · ${shortChassis(item.car.chassisNumber)}',
         bottom: [
           AppButton(last ? (count == 1 ? 'إخراج السيارة' : 'إخراج السيارات') : 'التالي — السيارة ${widget.index + 2}',
               icon: last ? AppIcon.checkmark : AppIcon.image, onPressed: _next),
@@ -76,7 +76,6 @@ class _PhotosStepState extends ConsumerState<PhotosStep> {
                 body: 'تنحفظ مع المخزن والفرع والتاجر وتظهر للتاجر عند الاستلام', tone: Tone.info, icon: AppIcon.infoCircle),
             Row(spacing: 8, children: [tile(PhotoKind.front), tile(PhotoKind.back)]),
             Row(spacing: 8, children: [tile(PhotoKind.side), tile(PhotoKind.interior)]),
-            const SizedBox(height: 0),
             AppField(label: 'المخزن', initialValue: me?.warehouseName, readOnly: true),
             BranchField(warehouseId: me?.warehouseId, value: draft.branch, onPicked: (branch) => draft.branch = branch),
             AppField(label: 'التاجر', initialValue: '${draft.dealer!.name} · ${draft.dealer!.number}', readOnly: true),

@@ -48,6 +48,9 @@ class _RecordPageState extends State<RecordPage> with WidgetsBindingObserver, Ca
   static const _longest = Duration(seconds: 120);
 
   int _step = 0;
+
+  /// The parts that were opened. The film ends only after all of them.
+  final _seen = <int>{0};
   DateTime? _startedAt;
   Timer? _clock;
   bool _stopping = false;
@@ -67,11 +70,14 @@ class _RecordPageState extends State<RecordPage> with WidgetsBindingObserver, Ca
       setState(() {
         _startedAt = DateTime.now().toUtc();
         _step = 0;
+        _seen
+          ..clear()
+          ..add(0);
       });
       _clock?.cancel();
       _clock = Timer.periodic(const Duration(seconds: 1), (_) {
         if (_elapsed >= _longest) {
-          _stop();
+          _finish();
         } else if (mounted) {
           setState(() {});
         }
@@ -94,7 +100,19 @@ class _RecordPageState extends State<RecordPage> with WidgetsBindingObserver, Ca
     super.dispose();
   }
 
+  void _open(int step) => setState(() {
+        _step = step;
+        _seen.add(step);
+      });
+
   Future<void> _stop() async {
+    final missing = [for (var i = 0; i < _steps.length; i++) if (!_seen.contains(i)) i];
+    if (missing.isEmpty) return _finish();
+    showMessage(context, 'بقي تصوير: ${missing.map((step) => _steps[step].$1).join('، ')}', tone: Tone.danger);
+    _open(missing.first);
+  }
+
+  Future<void> _finish() async {
     final controller = camera;
     final startedAt = _startedAt;
     if (controller == null || startedAt == null || _stopping) return;
@@ -115,10 +133,41 @@ class _RecordPageState extends State<RecordPage> with WidgetsBindingObserver, Ca
   @override
   Widget build(BuildContext context) {
     final recording = _startedAt != null;
-    final last = _step == _steps.length - 1;
     return Scaffold(
       backgroundColor: AppColors.black,
+      bottomNavigationBar: SafeArea(
+        top: false,
+        minimum: const EdgeInsets.only(bottom: 12),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+          child: Column(mainAxisSize: MainAxisSize.min, spacing: 20, children: [
+            Row(spacing: 8, children: [
+              for (final (index, step) in _steps.indexed)
+                Expanded(
+                  child: Semantics(
+                    button: true,
+                    selected: index == _step,
+                    child: Material(
+                      color: index == _step ? AppColors.card : Tone.neutral.text,
+                      shape: const StadiumBorder(),
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        onTap: recording ? () => _open(index) : null,
+                        child: SizedBox(
+                          height: 32,
+                          child: Center(child: Text(step.$1, style: AppText.caption.on(index == _step ? AppColors.primary : AppColors.onPrimary))),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ]),
+            AppButton('إيقاف التصوير', kind: ButtonKind.destructive, icon: AppIcon.closeX, onPressed: recording ? _stop : null),
+          ]),
+        ),
+      ),
       body: SafeArea(
+        bottom: false,
         child: Column(children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -152,8 +201,11 @@ class _RecordPageState extends State<RecordPage> with WidgetsBindingObserver, Ca
                       child: Column(children: [
                         Text(_steps[_step].$2, textAlign: TextAlign.center, style: AppText.section.on(AppColors.onPrimary)),
                         Expanded(child: Center(child: _step == 1 ? null : _frame(_step == 0 ? widget.chassis : widget.code))),
-                        Text('${dayAndTime(DateTime.now())} · ${widget.latitude.toStringAsFixed(4)}, ${widget.longitude.toStringAsFixed(4)}',
-                            textDirection: TextDirection.ltr, style: AppText.caption.on(AppColors.onPrimary)),
+                        Text(
+                            '${dayOf(DateTime.now())} · ${time12Of(DateTime.now())} · '
+                            '${isolated('${widget.latitude.toStringAsFixed(4)} , ${widget.longitude.toStringAsFixed(4)}')}',
+                            textAlign: TextAlign.center,
+                            style: AppText.caption.on(AppColors.onPrimary)),
                         const SizedBox(height: 4),
                         Text('الرمز ${widget.code}', style: AppText.strong.on(AppColors.onPrimary)),
                       ]),
@@ -162,27 +214,6 @@ class _RecordPageState extends State<RecordPage> with WidgetsBindingObserver, Ca
                 ]),
               ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(spacing: 8, children: [
-              for (final (index, step) in _steps.indexed)
-                Expanded(
-                  child: Container(
-                    height: 32,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(color: index == _step ? AppColors.card : Tone.neutral.text, borderRadius: BorderRadius.circular(999)),
-                    child: Text(step.$1, style: AppText.caption.on(index == _step ? AppColors.primary : AppColors.onPrimary)),
-                  ),
-                ),
-            ]),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-            child: last
-                ? AppButton('إيقاف التصوير', kind: ButtonKind.destructive, icon: AppIcon.closeX, onPressed: recording ? _stop : null)
-                : AppButton('التالي: ${_steps[_step + 1].$1}',
-                    kind: ButtonKind.secondary, icon: AppIcon.arrowLeft, onPressed: recording ? () async => setState(() => _step++) : null),
           ),
         ]),
       ),

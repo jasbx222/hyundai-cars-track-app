@@ -22,7 +22,7 @@ class AsyncView<T> extends StatelessWidget {
 
 /// A list that reads the next page when the person gets near its end.
 class PagedList<T> extends StatefulWidget {
-  const PagedList({super.key, required this.load, required Widget Function(T item) this.itemBuilder, required this.empty, this.header = const [], this.footer, this.onRefresh})
+  const PagedList({super.key, required this.load, required Widget Function(T item) this.itemBuilder, required this.empty, this.header = const [], this.footer, this.below, this.onRefresh})
       : groupOf = null,
         groupBuilder = null;
 
@@ -35,6 +35,7 @@ class PagedList<T> extends StatefulWidget {
     required this.empty,
     this.header = const [],
     this.footer,
+    this.below,
     this.onRefresh,
   }) : itemBuilder = null;
 
@@ -47,6 +48,9 @@ class PagedList<T> extends StatefulWidget {
 
   /// Shown after the last item, with the number of items.
   final Widget Function(int count)? footer;
+
+  /// Right under the items. When there are too many of them for the page it stays at the bottom, always in reach.
+  final Widget? below;
 
   /// Runs with a pull to refresh, for what the page shows next to the list.
   final VoidCallback? onRefresh;
@@ -114,10 +118,12 @@ class _PagedListState<T> extends State<PagedList<T>> {
   Widget build(BuildContext context) {
     final groups = widget.groupOf == null ? null : _groups;
     final count = groups?.length ?? _items.length;
-    return RefreshIndicator(
+    final below = widget.below;
+    final list = RefreshIndicator(
         onRefresh: _reload,
         child: ListView.separated(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          shrinkWrap: below != null,
+          padding: EdgeInsets.fromLTRB(16, 8, 16, below == null ? 24 : 0),
           physics: const AlwaysScrollableScrollPhysics(),
           itemCount: widget.header.length + count + 1,
           separatorBuilder: (_, _) => const SizedBox(height: 12),
@@ -134,5 +140,7 @@ class _PagedListState<T> extends State<PagedList<T>> {
           },
         ),
       );
+    if (below == null) return list;
+    return Column(children: [Flexible(child: list), Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: below)]);
   }
 }

@@ -67,14 +67,13 @@ class _SearchFieldState extends State<SearchField> {
         inputFormatters: [const LatinDigits(), LengthLimitingTextInputFormatter(50)],
         style: AppText.sm,
         decoration: InputDecoration(
-          hintText: widget.hint,
-          hintStyle: AppText.sm.on(AppColors.faint),
+          hint: FieldHint(widget.hint),
           isDense: true,
           filled: true,
           fillColor: AppColors.card,
           contentPadding: const EdgeInsets.symmetric(vertical: 10),
-          prefixIconConstraints: const BoxConstraints(minWidth: 42, minHeight: 40),
-          prefixIcon: const Center(widthFactor: 1, heightFactor: 1, child: AppIconView(AppIcon.search)),
+          prefixIconConstraints: const BoxConstraints(minHeight: 40),
+          prefixIcon: const Padding(padding: EdgeInsetsDirectional.fromSTEB(13, 11, 4 - FieldHint.caret, 11), child: AppIconView(AppIcon.search)),
           suffixIconConstraints: const BoxConstraints(minWidth: 40, minHeight: 40),
           suffixIcon: _text.text.isEmpty
               ? const SizedBox(width: 12)

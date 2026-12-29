@@ -42,8 +42,8 @@ void main() {
 
   Future<void> fill(WidgetTester tester) async {
     await tester.enterText(field('رقم الهاتف *'), '٠٧٧٠١٢٣٤٥٦٧');
-    await tester.enterText(field('عنوان السكن *'), 'بغداد');
-    await tester.enterText(field('سعر البيع للمشتري (د.ع) *'), '٥٨٠٠٠٠٠٠');
+    await tester.enterText(field('عنوان السكن'), 'بغداد');
+    await tester.enterText(field('سعر البيع للمشتري (د.ع)'), '٥٨٠٠٠٠٠٠');
   }
 
   testWidgets('nothing is sent while something is missing', (tester) async {

@@ -47,7 +47,7 @@ class WarehouseCarPage extends ConsumerWidget {
     final car = details.car;
     const gap = SizedBox(height: 12);
     return [
-      AppCard(padding: EdgeInsets.zero, child: Center(child: CarPicture(car.model, width: 240, height: 160, radius: 0))),
+      AppCard(padding: EdgeInsets.zero, child: Center(child: CarPicture(car.model, width: 240, height: 158, radius: 0))),
       gap,
       FactCard(facts: [
         Fact('الحالة', car.status == CarStatus.inTransit ? 'في الطريق' : car.status.label),
@@ -60,7 +60,7 @@ class WarehouseCarPage extends ConsumerWidget {
         Fact('السيارة', car.title),
         Fact('الفئة', car.type),
         Fact('اللون', car.color),
-        if (car.engineSize case final engine?) Fact('حجم المحرك', engine),
+        if (car.engineSize case final engine?) Fact('حجم المحرك', engineText(engine)),
         if (car.orderNumber case final order?) Fact('رقم الطلبية', order, ltr: true),
         if (car.wholesalePrice case final price?) Fact('سعر التاجر', dinarsWithUnit(price)),
       ]),

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_theme.dart';
 import 'app_icon.dart';
 
+/// The white card. Its border takes one pixel on each side, as in the design.
 class AppCard extends StatelessWidget {
   const AppCard({super.key, required this.child, this.padding = const EdgeInsets.all(12), this.onTap, this.rim = AppColors.rim, this.fill = AppColors.card});
 
@@ -17,7 +18,7 @@ class AppCard extends StatelessWidget {
         color: fill,
         shape: RoundedRectangleBorder(borderRadius: const BorderRadius.all(AppRadius.card), side: BorderSide(color: rim)),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(onTap: onTap, child: Padding(padding: padding, child: child)),
+        child: InkWell(onTap: onTap, child: Padding(padding: padding.add(const EdgeInsets.all(1)), child: child)),
       );
 }
 
@@ -95,8 +96,8 @@ class FactCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AppCard(
-        padding: EdgeInsets.fromLTRB(16, title == null ? 4 : 16, 16, 4),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        padding: EdgeInsets.symmetric(horizontal: 16, vertical: title == null ? 4 : 16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 4, children: [
           if (title case final title?) Text(title, style: AppText.section),
           FactRows(facts, compact: compact),
         ]),
@@ -113,6 +114,8 @@ class FactRows extends StatelessWidget {
   Widget build(BuildContext context) => Column(children: [
         for (final (index, fact) in facts.indexed)
           Container(
+            constraints: BoxConstraints(minHeight: compact ? 32 : 40),
+            alignment: Alignment.center,
             padding: EdgeInsets.symmetric(vertical: compact ? 5 : 9),
             decoration: BoxDecoration(border: index == facts.length - 1 ? null : const Border(bottom: BorderSide(color: AppColors.rim))),
             child: fact,
@@ -158,8 +161,8 @@ class RadioMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        width: 22,
-        height: 22,
+        width: 20,
+        height: 20,
         decoration: BoxDecoration(
           color: AppColors.card,
           shape: BoxShape.circle,

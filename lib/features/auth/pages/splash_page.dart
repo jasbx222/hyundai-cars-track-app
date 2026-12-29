@@ -35,6 +35,7 @@ class SplashPage extends ConsumerStatefulWidget {
 
 class _SplashPageState extends ConsumerState<SplashPage> with SingleTickerProviderStateMixin {
   late final _motion = AnimationController(vsync: this, duration: const Duration(milliseconds: 2200));
+  late final _dot = Tween(begin: 1.0, end: 0.0).animate(CurvedAnimation(parent: _motion, curve: const Interval(0.1, 0.2)));
   late final _logo = CurvedAnimation(parent: _motion, curve: const Interval(0.1, 0.35, curve: Curves.easeOutCubic));
   late final _words = CurvedAnimation(parent: _motion, curve: const Interval(0.35, 0.55, curve: Curves.easeOut));
   late final _picture = CurvedAnimation(parent: _motion, curve: const Interval(0.55, 0.8, curve: Curves.easeOutCubic));
@@ -75,13 +76,19 @@ class _SplashPageState extends ConsumerState<SplashPage> with SingleTickerProvid
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(24),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                FadeTransition(
-                  opacity: _logo,
-                  child: ScaleTransition(
-                    scale: Tween(begin: 1.18, end: 1.0).animate(_words),
-                    child: Image.asset('assets/images/logo.png', width: 220, semanticLabel: 'هيونداي'),
+                Stack(alignment: Alignment.center, children: [
+                  FadeTransition(
+                    opacity: _dot,
+                    child: Container(width: 8, height: 8, decoration: const BoxDecoration(color: AppColors.onPrimary, shape: BoxShape.circle)),
                   ),
-                ),
+                  FadeTransition(
+                    opacity: _logo,
+                    child: ScaleTransition(
+                      scale: Tween(begin: 260 / 220, end: 1.0).animate(_words),
+                      child: Image.asset('assets/images/logo.png', width: 220, semanticLabel: 'هيونداي'),
+                    ),
+                  ),
+                ]),
                 _Appearing(
                   motion: _words,
                   child: Padding(

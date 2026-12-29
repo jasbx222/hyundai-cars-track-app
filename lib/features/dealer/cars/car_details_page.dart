@@ -37,8 +37,8 @@ class _CarDetailsPageState extends ConsumerState<CarDetailsPage> {
       title: car?.title ?? 'تفاصيل السيارة',
       subtitle: car?.chassisNumber,
       actions: [
-        if (details.value case final value? when value.photos.isNotEmpty)
-          HeaderButton(AppIcon.image, label: 'صور السيارة', onPressed: () => context.open('/cars/${widget.carId}/photos')),
+        if (details.hasValue && !_all)
+          HeaderButton(AppIcon.image, label: 'صور السيارة ومستنداتها', onPressed: () => context.open('/cars/${widget.carId}/photos')),
       ],
       onRefresh: () => reload(context, ref, carProvider(widget.carId).future),
       bottom: [
@@ -69,7 +69,7 @@ class _CarDetailsPageState extends ConsumerState<CarDetailsPage> {
     return [
       AppCard(
         padding: EdgeInsets.zero,
-        child: Center(child: CarPicture(car.model, width: _all ? 240 : 324, height: _all ? 160 : 216, radius: 0)),
+        child: Center(child: CarPicture(car.model, width: _all ? 240 : 324, height: _all ? 158 : 214, radius: 0)),
       ),
       if (car.status != CarStatus.atDealer) ...[
         gap,
@@ -93,7 +93,7 @@ class _CarDetailsPageState extends ConsumerState<CarDetailsPage> {
           ]),
         gap,
         Row(crossAxisAlignment: CrossAxisAlignment.start, spacing: 8, children: [
-          _Spec(AppIcon.infoCircle, 'المحرك', car.engineSize ?? '—'),
+          _Spec(AppIcon.infoCircle, 'المحرك', car.engineSize == null ? '—' : engineText(car.engineSize!)),
           _Spec(AppIcon.image, 'اللون', car.color),
           _Spec(AppIcon.calendar, 'الموديل', '${car.modelYear ?? '—'}'),
         ]),
@@ -107,11 +107,10 @@ class _CarDetailsPageState extends ConsumerState<CarDetailsPage> {
         gap,
         FactCard(title: 'بيانات السيارة', facts: [
           Fact('رقم الشاصي', car.chassisNumber, ltr: true),
-          Fact('السيارة', car.model),
-          Fact('الفئة', car.type),
+          Fact('نوع السيارة', car.model),
           if (car.modelYear case final year?) Fact('الموديل', '$year'),
           Fact('اللون', car.color),
-          if (car.engineSize case final engine?) Fact('حجم المحرك', engine),
+          if (car.engineSize case final engine?) Fact('حجم المحرك', engineText(engine)),
         ]),
         if (invoice != null) ...[
           gap,
@@ -121,7 +120,6 @@ class _CarDetailsPageState extends ConsumerState<CarDetailsPage> {
             Fact('تاريخ البيع', day(invoice.issueDate)),
             Fact('طريقة البيع', car.onConsignment ? 'أمانة' : invoice.terms?.label ?? invoice.kind.label),
             if (invoice.dueDate case final due?) Fact('الاستحقاق', day(due)),
-            if (!car.onConsignment) Fact('المتبقي للتسديد', dinarsWithUnit(invoice.due)),
           ]),
         ],
         if (details.buyer case final buyer?) ...[
@@ -134,12 +132,6 @@ class _CarDetailsPageState extends ConsumerState<CarDetailsPage> {
             if (buyer.soldAt case final at?) Fact('تاريخ البيع', dayOf(at)),
             if (buyer.warrantyEnd case final end?) Fact('الضمان لغاية', day(end)),
           ]),
-        ],
-        if (details.movements.isNotEmpty) ...[gap, MovementsCard(details.movements)],
-        for (final document in details.documents) ...[
-          gap,
-          AppButton('${document.kind.label} ${document.number}',
-              kind: ButtonKind.secondary, icon: AppIcon.document, onPressed: () async => context.open('/documents/${document.id}')),
         ],
       ],
       gap,
@@ -168,7 +160,7 @@ class _Spec extends StatelessWidget {
       );
 }
 
-/// The photos taken of this car at release, refusal or return.
+/// The documents of this car, its way until now, and the photos taken at release, refusal or return.
 class CarPhotosPage extends ConsumerWidget {
   const CarPhotosPage(this.carId, {super.key});
 
@@ -176,11 +168,22 @@ class CarPhotosPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => AppPage(
-        title: 'صور السيارة',
+        title: 'صور السيارة ومستنداتها',
         body: AsyncView(
           ref.watch(carProvider(carId)),
           onRetry: () => ref.invalidate(carProvider(carId)),
-          builder: (details) => PhotoGrid([for (final photo in details.photos) (photo.fileId, '${photo.kind.label} · ${dayOf(photo.takenAt)}')]),
+          builder: (details) => ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
+            for (final document in details.documents) ...[
+              AppButton('${document.kind.label} ${isolated(document.number)}',
+                  kind: ButtonKind.secondary, icon: AppIcon.document, onPressed: () async => context.open('/documents/${document.id}')),
+              const SizedBox(height: 12),
+            ],
+            if (details.movements.isNotEmpty) ...[MovementsCard(details.movements), const SizedBox(height: 12)],
+            if (details.photos.isEmpty)
+              Text('لا توجد صور لهذه السيارة', style: AppText.sm.on(AppColors.muted), textAlign: TextAlign.center)
+            else
+              PhotoGrid([for (final photo in details.photos) (photo.fileId, '${photo.kind.label} · ${dayOf(photo.takenAt)}')], shrinkWrap: true),
+          ]),
         ),
       );
 }

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/format/format.dart';
 import '../../../core/device/locator.dart';
 import '../../../core/refresh.dart';
 import '../../../core/theme/app_theme.dart';
@@ -175,20 +176,19 @@ class _ChallengePageState extends ConsumerState<ChallengePage> {
     final left = [...?details?.items.where((item) => item.needsVideo && item.id != widget.itemId)];
     return AppPage(
       title: '',
-      showBack: false,
       bottom: [
         if (left.isNotEmpty)
           AppButton('السيارة التالية', icon: AppIcon.arrowLeft, onPressed: () async => context.pushReplacement('/inventory/${widget.requestId}/${left.first.id}')),
         AppButton('العودة للجرد', kind: left.isEmpty ? ButtonKind.primary : ButtonKind.secondary, onPressed: () async => context.pop()),
       ],
-      body: Center(
-        child: CenteredMessage(
+      body: CenteredFirst(first: [
+        CenteredMessage.plain(
           icon: AppIcon.checkCircle,
           tone: Tone.success,
           title: 'أُرسل الفيديو',
-          body: left.isEmpty ? 'اكتمل تصوير كل السيارات' : 'السيارات المتبقية: ${left.length}',
+          body: left.isEmpty ? 'اكتمل تصوير كل السيارات' : 'تبقّت ${carCount(left.length)}',
         ),
-      ),
+      ]),
     );
   }
 }

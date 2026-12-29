@@ -50,7 +50,7 @@ class _StockPageState extends ConsumerState<StockPage> {
         load: (page) => ref.read(warehouseApiProvider).cars(status: searching ? null : _tab, search: _search, page: page),
         onRefresh: () => ref.invalidate(stockCountsProvider),
         header: [
-          SearchField(initial: _search, onSearch: (text) => setState(() => _search = text)),
+          SearchField(hint: 'الشاصي أو آخر 7 خانات', initial: _search, onSearch: (text) => setState(() => _search = text)),
           if (searching)
             Text([_search.length == 7 ? 'بحث بآخر 7 خانات' : 'نتائج البحث', warehouse].join(' · '), style: AppText.caption)
           else
@@ -65,8 +65,8 @@ class _StockPageState extends ConsumerState<StockPage> {
         ],
         itemBuilder: (car) => CarRow(
           model: car.model,
-          title: '${car.title} · ${car.color}',
-          caption: searching ? car.chassisNumber : '…${tail(car.chassisNumber)}',
+          title: searching ? '${car.title} · ${car.color}' : car.title,
+          caption: searching ? car.chassisNumber : shortChassis(car.chassisNumber),
           end: AppBadge(car.status == CarStatus.inTransit ? 'في الطريق' : car.status.label, tone: car.status.tone),
           onTap: () => context.open('/warehouse/cars/${car.id}'),
         ),

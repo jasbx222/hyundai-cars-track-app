@@ -12,6 +12,5 @@ class NotificationsApi {
   Future<Paged<AppNotification>> list({int page = 1, bool unreadOnly = false}) =>
       _client.getPage('notifications', AppNotification.fromJson, page: page, query: {'unreadOnly': unreadOnly ? true : null});
   Future<int> unreadCount() async => (await _client.get('notifications/unread-count')).integer('total');
-  Future<void> markRead(String id) => _client.post('notifications/$id/read');
   Future<void> markAllRead() => _client.post('notifications/read-all');
 }

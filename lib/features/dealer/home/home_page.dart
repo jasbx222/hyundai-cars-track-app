@@ -33,6 +33,7 @@ class DealerHomePage extends ConsumerWidget {
           HeaderButton(AppIcon.notification,
               label: home.unreadNotifications == 0 ? 'الإشعارات' : 'الإشعارات، ${home.unreadNotifications} غير مقروءة',
               dot: home.unreadNotifications > 0,
+              radius: const Radius.circular(14),
               onPressed: () => context.open('/notifications')),
         ],
         onRefresh: () async {
@@ -55,7 +56,8 @@ class DealerHomePage extends ConsumerWidget {
             _Action('الجرد', AppIcon.clipboardTasks, Tone.warn, () => context.open('/inventory'), count: home.openInventoryRequests),
             _Action('إرجاع سيارة', AppIcon.swap, Tone.info, () => context.open('/returns')),
           ]),
-          const _Held(),
+          // A car on its way comes first, so the list waits until it is received.
+          if (home.incoming.every((shipment) => shipment.waiting.isEmpty)) const _Held(),
         ],
       ),
     );
@@ -107,7 +109,7 @@ class _Action extends StatelessWidget {
           button: true,
           child: AppCard(
             onTap: onTap,
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8.5),
             child: Column(spacing: 8, children: [
               Badge.count(
                 count: count,
@@ -158,7 +160,7 @@ class HeldCarRow extends StatelessWidget {
   Widget build(BuildContext context) => CarRow(
         model: car.model,
         title: car.title,
-        caption: [daysAgo(car.days ?? 0), '…${tail(car.chassisNumber)}'].join(' · '),
+        caption: [daysAgo(car.days ?? 0), shortChassis(car.chassisNumber)].join(' · '),
         end: AppBadge(car.onConsignment ? 'أمانة' : 'فاتورة', tone: car.onConsignment ? Tone.warn : Tone.neutral),
         onTap: () => context.open('/cars/${car.id}'),
       );

@@ -4,6 +4,7 @@ import 'package:camera/camera.dart' show XFile;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hyundai_track/core/api/api_exception.dart';
 import 'package:hyundai_track/core/files/files_api.dart';
+import 'package:hyundai_track/features/warehouse/release/driver_field.dart';
 import 'package:hyundai_track/features/warehouse/release/release_draft.dart';
 import 'package:hyundai_track/features/warehouse/release/release_page.dart';
 import 'package:hyundai_track/features/warehouse/warehouse_api.dart';
@@ -118,14 +119,14 @@ void main() {
     expect(find.text('الخطوة 1 من 3 · التاجر'), findsOneWidget);
     await tap(find.text('معرض الرافدين'));
     await tap(find.text('التالي'));
-    await tap(find.text('…482913'));
+    await tap(find.textContaining('482913'));
     await tap(find.text('التالي (سيارة واحدة)'));
 
     await tap(find.text('التالي — صور السيارات'));
     expect(find.text('اكتب رقم الفاتورة'), findsOneWidget);
     expect(find.text('اختر شركة النقل'), findsOneWidget);
     expect(find.text('45,000,000 د.ع'), findsOneWidget);
-    await tester.enterText(find.widgetWithText(TextFormField, 'رقم الفاتورة *'), 'INV-9');
+    await tester.enterText(find.widgetWithText(TextFormField, 'رقم الفاتورة'), 'INV-9');
     await tap(find.widgetWithText(TextFormField, 'شركة النقل *'));
     await tap(find.text('شركة الطريق'));
     await tap(find.text('التالي — صور السيارات'));
@@ -140,6 +141,34 @@ void main() {
     expect(find.text('السيارة في الطريق'), findsOneWidget);
     expect(find.text('TR-0007'), findsOneWidget);
     expect((server.last('POST warehouse/releases').data as Map)['driverName'], 'حسن علي');
+  });
+
+  testWidgets('the driver is picked from the trucks of the carrier, or typed', (tester) async {
+    final draft = ReleaseDraft()
+      ..carrier = const Carrier('k1', 'شركة الطريق', [
+        Truck('111 بغداد', 'حسن علي'),
+        Truck('222 بغداد', null),
+      ]);
+    final form = GlobalKey<FormState>();
+    await showPage(tester, server, Scaffold(body: Form(key: form, child: DriverField(draft))));
+    Future<void> tap(Finder what) async {
+      await tester.tap(what);
+      await tester.pumpAndSettle();
+    }
+
+    expect(form.currentState!.validate(), isFalse);
+    await tap(find.byType(DriverField));
+    await tap(find.text('حسن علي'));
+    expect(find.text('حسن علي · 111 بغداد'), findsOneWidget); // the sheet is closed
+
+    await tap(find.byType(DriverField));
+    await tap(find.text('شاحنة 222 بغداد'));
+    await tap(find.text('تم')); // the driver of the other truck does not stay
+    expect(find.text('اكتب اسم السائق'), findsWidgets);
+    await tester.enterText(find.widgetWithText(TextFormField, 'اسم السائق *'), 'عباس كريم');
+    await tap(find.text('تم'));
+    expect((draft.driverName.text, draft.truckPlate.text), ('عباس كريم', '222 بغداد'));
+    expect(form.currentState!.validate(), isTrue);
   });
 
   testWidgets('the back button goes one step back and keeps what was picked', (tester) async {

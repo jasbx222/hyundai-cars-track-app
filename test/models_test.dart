@@ -19,7 +19,7 @@ void main() {
 
   test('a movement in the statement is named after its car', () {
     expect(entry('CarDebit', model: 'توسان', year: 2026).title, 'توسان 2026');
-    expect(entry('ReturnCredit', model: 'توسان', year: 2026).title, 'إرجاع توسان 2026');
+    expect(entry('ReturnCredit', model: 'توسان', year: 2026).title, 'إرجاع توسان');
     expect(entry('PaymentCredit').title, 'وصف السيرفر');
     expect(entry('CarDebit').title, 'وصف السيرفر');
   });

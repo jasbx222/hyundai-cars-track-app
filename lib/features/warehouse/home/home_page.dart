@@ -32,18 +32,18 @@ class WarehouseHomePage extends ConsumerWidget {
         title: 'أهلاً، ${me.fullName.split(' ').first}',
         subtitle: '${roleName(me)} · ${home.warehouseName}',
         actions: [
-          HeaderButton(AppIcon.user, label: 'حسابي', onPressed: () => context.open('/warehouse/account')),
           HeaderButton(AppIcon.notification,
               label: home.unreadNotifications == 0 ? 'الإشعارات' : 'الإشعارات، ${home.unreadNotifications} غير مقروءة',
               dot: home.unreadNotifications > 0,
               onPressed: () => context.open('/warehouse/notifications')),
         ],
+        onTitle: () => context.open('/warehouse/account'),
         onRefresh: () async {
           ref.invalidate(openShipmentsProvider);
           await reload(context, ref, warehouseHomeProvider.future);
         },
         children: [
-          TripsCard(total: home.tripsTotal, thisMonth: home.tripsThisMonth),
+          TripsCard(title: 'عدد نقلاتك', total: home.tripsTotal, month: home.tripsThisMonth == 0 ? 'لا يوجد' : tripCount(home.tripsThisMonth)),
           const _ReleaseCard(),
           if (home.returnsToReceive > 0)
             AppCard(
@@ -61,6 +61,7 @@ class WarehouseHomePage extends ConsumerWidget {
               ]),
             ),
           const _Open(),
+          AppButton('حسابي وتسجيل الخروج', kind: ButtonKind.ghost, icon: AppIcon.user, height: 40, onPressed: () async => context.open('/warehouse/account')),
         ],
       ),
     );

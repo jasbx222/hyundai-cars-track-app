@@ -68,7 +68,7 @@ class FilterChips<T> extends StatelessWidget {
               child: InkWell(
                 onTap: () => onSelected(item.value),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                  padding: EdgeInsets.symmetric(horizontal: item.value == selected ? 14 : 15, vertical: 7),
                   child: Text(item.label, style: AppText.caption.on(item.value == selected ? AppColors.onPrimary : AppColors.muted)),
                 ),
               ),
@@ -92,12 +92,13 @@ class BottomTabs extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
           child: Container(
-            padding: const EdgeInsets.all(8),
+            // 64 high with the border.
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
             decoration: BoxDecoration(
               color: AppColors.card,
               border: Border.all(color: AppColors.rim),
-              borderRadius: BorderRadius.circular(32),
-              boxShadow: const [BoxShadow(color: Color(0x240B223D), offset: Offset(0, 12), blurRadius: 32, spreadRadius: -4)],
+              borderRadius: BorderRadius.circular(28),
+              boxShadow: const [BoxShadow(color: Color(0x240A213D), offset: Offset(0, 12), blurRadius: 32, spreadRadius: -4)],
             ),
             child: Row(spacing: 4, children: [
               for (final (i, item) in items.indexed)

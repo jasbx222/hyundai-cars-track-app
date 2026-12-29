@@ -16,9 +16,29 @@ import '../../../models/enums.dart';
 import '../../../providers.dart';
 import '../dealer_providers.dart';
 
-/// The stocktaking requests of the company, newest first.
+/// The first page of the requests, to see whether one of them is the obvious one.
+final _latestRequestsProvider = FutureProvider.autoDispose<List<InventoryRequest>>((ref) async {
+  ref.watch(dataVersionProvider);
+  return (await ref.watch(dealerApiProvider).inventoryRequests()).items;
+});
+
+/// Opens the request that is waiting. With none or several of them it shows the list.
 class InventoryPage extends ConsumerWidget {
   const InventoryPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final requests = ref.watch(_latestRequestsProvider);
+    final open = [...?requests.value?.where((request) => request.status == InventoryRequestStatus.open)];
+    if (open.length == 1) return InventoryRequestPage(open.single.id, hasOthers: requests.value!.length > 1);
+    if (requests.hasValue) return const InventoryListPage();
+    return AppPage(title: 'الجرد', body: AsyncView(requests, onRetry: () => ref.invalidate(_latestRequestsProvider), builder: (_) => const SizedBox.shrink()));
+  }
+}
+
+/// The stocktaking requests of the company, newest first.
+class InventoryListPage extends ConsumerWidget {
+  const InventoryListPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => AppPage(
@@ -50,34 +70,37 @@ class ProgressCard extends StatelessWidget {
             else
               AppBadge(request.status.label, tone: request.status == InventoryRequestStatus.completed ? Tone.success : Tone.neutral),
           ]),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(999),
-            child: LinearProgressIndicator(
-                value: request.total == 0 ? 0 : request.sent / request.total, minHeight: 8, color: AppColors.highlight, backgroundColor: AppColors.inset),
-          ),
+          LinearProgressIndicator(
+              value: request.total == 0 ? 0 : request.sent / request.total,
+              minHeight: 8,
+              borderRadius: BorderRadius.circular(8),
+              color: AppColors.highlight,
+              backgroundColor: AppColors.inset),
           if (onTap != null) Text('${request.number} · طُلب ${dayOf(request.requestedAt)}', style: AppText.caption),
         ]),
       );
 }
 
 class InventoryRequestPage extends ConsumerWidget {
-  const InventoryRequestPage(this.requestId, {super.key});
+  const InventoryRequestPage(this.requestId, {super.key, this.hasOthers = false});
 
   final String requestId;
+
+  /// Shows the way to the other requests below the cars.
+  final bool hasOthers;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final details = ref.watch(inventoryRequestProvider(requestId));
     return AppPage(
       title: 'الجرد',
-      subtitle: details.value?.request.number,
       onRefresh: () => reload(context, ref, inventoryRequestProvider(requestId).future),
       body: AsyncView(
         details,
         onRetry: () => ref.invalidate(inventoryRequestProvider(requestId)),
         builder: (details) => ListView.separated(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-          itemCount: details.items.length + 1,
+          itemCount: details.items.length + (hasOthers ? 2 : 1),
           separatorBuilder: (_, _) => const SizedBox(height: 12),
           itemBuilder: (_, index) {
             if (index == 0) {
@@ -86,6 +109,9 @@ class InventoryRequestPage extends ConsumerWidget {
                 if (details.request.notes case final notes? when notes.isNotEmpty)
                   Notice('ملاحظة الشركة', body: notes, tone: Tone.info, icon: AppIcon.infoCircle),
               ]);
+            }
+            if (index > details.items.length) {
+              return AppButton('طلبات الجرد السابقة', kind: ButtonKind.ghost, height: 40, onPressed: () async => context.open('/inventory/all'));
             }
             final item = details.items[index - 1];
             return _ItemRow(item, open: details.request.status == InventoryRequestStatus.open, requestId: requestId);
@@ -109,8 +135,9 @@ class _ItemRow extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 8, children: [
       CarRow(
         model: item.model,
+        widePicture: true,
         title: item.title,
-        caption: '…${tail(item.chassisNumber)}',
+        caption: shortChassis(item.chassisNumber),
         end: open && item.needsVideo
             ? AppButton(rejected ? 'إعادة' : 'تصوير',
                 kind: ButtonKind.secondary, expand: false, height: 40, onPressed: () async => context.open('/inventory/$requestId/${item.id}'))

@@ -109,7 +109,6 @@ class _ReceiveReturnPageState extends ConsumerState<ReceiveReturnPage> {
             for (final (kind, label) in _shots)
               Expanded(child: PhotoTile(label: label, photo: _photos[kind], onTaken: (photo) => setState(() => _photos[kind] = photo))),
           ]),
-          const SizedBox(height: 0),
           AppField(
               label: 'قراءة العداد (كم) *',
               controller: _odometer,

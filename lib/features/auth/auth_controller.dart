@@ -30,9 +30,22 @@ class SignedIn extends AuthState {
 }
 
 class AuthController extends Notifier<AuthState> {
+  /// Where Firebase reaches this phone, and whether the server was told in this session.
+  String? _phone;
+  bool _phoneSent = false;
+
   @override
   AuthState build() {
-    ref.watch(apiClientProvider).onSessionEnded = (reason) => state = SignedOut(reason.message);
+    final push = ref.watch(pushServiceProvider);
+    ref.watch(apiClientProvider).onSessionEnded = (reason) {
+      state = SignedOut(reason.message);
+      _forgetPhone();
+    };
+    ref.onDispose(push.addresses.listen((address) {
+      _phone = address;
+      _phoneSent = false;
+      _sendPhone();
+    }).cancel);
     Future.microtask(start);
     return const Starting();
   }
@@ -46,7 +59,7 @@ class AuthController extends Notifier<AuthState> {
     try {
       final me = await ref.read(authApiProvider).me();
       if (me.accountType == null) return await logout();
-      state = SignedIn(me);
+      _enter(me);
     } on ApiException catch (error) {
       // When the server ended the session, onSessionEnded has already moved the state on.
       if (state is Starting) state = error.isSessionOver ? SignedOut(error.message) : Starting(error.message);
@@ -56,22 +69,50 @@ class AuthController extends Notifier<AuthState> {
   Future<void> login(AccountType type, String userName, String password) async {
     final me = await ref.read(authApiProvider).login(type, userName, password);
     await ref.read(sessionStoreProvider).writeAccountType(type.name);
-    state = SignedIn(me);
+    _enter(me);
   }
 
   Future<void> changePassword(String current, String replacement) async {
     final me = (state as SignedIn).me;
     final api = ref.read(authApiProvider);
     await api.changePassword(current, replacement);
-    // The server ends every session of the account when its password changes, so sign in again with the new one.
-    state = SignedIn(await api.login(me.accountType!, me.userName, replacement));
+    // The server ends every session of the account and forgets its phones when its password changes, so sign in again.
+    _forgetPhone();
+    _enter(await api.login(me.accountType!, me.userName, replacement));
   }
 
   Future<void> updateProfile(String fullName, String? phone) async =>
       state = SignedIn(await ref.read(authApiProvider).updateProfile(fullName, phone));
 
   Future<void> logout() async {
-    await ref.read(authApiProvider).logout();
+    await ref.read(authApiProvider).logout(pushToken: _phoneSent ? _phone : null);
     state = const SignedOut();
+    _forgetPhone();
+  }
+
+  void _enter(Me me) {
+    state = SignedIn(me);
+    if (me.mustChangePassword) return;
+    // Nobody waits for this: a phone without notifications must not hold up the person.
+    ref.read(pushServiceProvider).start();
+    _sendPhone();
+  }
+
+  Future<void> _sendPhone() async {
+    final phone = _phone;
+    if (phone == null || _phoneSent || state is! SignedIn) return;
+    _phoneSent = true;
+    try {
+      await ref.read(authApiProvider).registerPhone(phone, ref.read(pushServiceProvider).platform);
+    } on ApiException {
+      // The next start tries again.
+      _phoneSent = false;
+    }
+  }
+
+  void _forgetPhone() {
+    _phone = null;
+    _phoneSent = false;
+    ref.read(pushServiceProvider).stop();
   }
 }

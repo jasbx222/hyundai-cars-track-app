@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show immutable;
+
 import '../../core/api/api_client.dart';
 import '../../core/api/json.dart';
 import '../../core/api/paged.dart';
@@ -13,6 +15,23 @@ import '../../models/car_return.dart';
 enum CarTab { held, invoice, consignment, inTransit, sold }
 
 enum InvoiceView { open, dueSoon, overdue }
+
+/// What the car list is narrowed to. Null means: all of them.
+@immutable
+class CarFilter {
+  const CarFilter({this.model, this.color});
+
+  final String? model;
+  final String? color;
+
+  bool get isEmpty => model == null && color == null;
+
+  @override
+  bool operator ==(Object other) => other is CarFilter && other.model == model && other.color == color;
+
+  @override
+  int get hashCode => Object.hash(model, color);
+}
 
 class SaleInput {
   const SaleInput({
@@ -103,8 +122,10 @@ class DealerApi {
 
   Future<DealerHome> home() async => DealerHome.fromJson(await _client.get('dealer/home'));
 
-  Future<Paged<DealerCar>> cars(CarTab tab, {int page = 1, int pageSize = 10, String? search}) => _client.getPage('dealer/cars', DealerCar.fromJson,
-      page: page, pageSize: pageSize, query: {'tab': tab.apiName, 'search': _text(search)});
+  Future<Paged<DealerCar>> cars(CarTab tab, {int page = 1, int pageSize = 10, String? search, CarFilter filter = const CarFilter()}) =>
+      _client.getPage('dealer/cars', DealerCar.fromJson,
+          page: page, pageSize: pageSize, query: {'tab': tab.apiName, 'search': _text(search), 'model': filter.model, 'color': filter.color});
+  Future<CarOptions> carOptions() async => CarOptions.fromJson(await _client.get('dealer/cars/options'));
   Future<DealerCarCounts> carCounts() async => DealerCarCounts.fromJson(await _client.get('dealer/cars/counts'));
   Future<CarDetails> car(String id) async => CarDetails.fromJson(await _client.get('dealer/cars/$id'));
 

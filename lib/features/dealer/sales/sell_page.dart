@@ -115,8 +115,11 @@ class _SaleState extends ConsumerState<_Sale> {
   Widget build(BuildContext context) {
     final car = widget.car;
     final strip = CarStrip(title: 'بيع ${car.title}', chassis: car.chassisNumber);
+    // Each step has its own buttons. Without the keys «إلغاء» would take over the busy state of the button that started the reading.
+    final key = ValueKey(_step);
     return switch (_step) {
       _Step.instructions => AppPage(
+          key: key,
           title: 'تسجيل بيع',
           bottom: [AppButton('فتح الكاميرا', icon: AppIcon.scan, onPressed: _openCamera)],
           children: [
@@ -134,26 +137,36 @@ class _SaleState extends ConsumerState<_Sale> {
           ],
         ),
       _Step.reading => AppPage(
+          key: key,
           title: 'تسجيل بيع',
           bottom: [AppButton('إلغاء', kind: ButtonKind.destructive, icon: AppIcon.closeX, onPressed: _cancel)],
-          children: [
-            strip,
-            const SizedBox(height: 120),
-            Center(
-              child: SizedBox.square(
-                dimension: 168,
-                child: Stack(fit: StackFit.expand, children: [
-                  CircularProgressIndicator(value: _progress, strokeWidth: 10, backgroundColor: AppColors.soft, strokeCap: StrokeCap.round),
-                  Center(child: Text('${(_progress * 100).round()}%', style: AppText.figure.on(AppColors.primary))),
-                ]),
+          body: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            child: Column(children: [
+              strip,
+              const SizedBox(height: 12),
+              Expanded(
+                child: Center(
+                  child: SingleChildScrollView(
+                    child: Column(spacing: 20, children: [
+                      Container(
+                        width: 168,
+                        height: 168,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(color: AppColors.card, shape: BoxShape.circle, border: Border.all(color: AppColors.highlight, width: 10)),
+                        child: Text('${(_progress * 100).round()}%', style: AppText.figure.on(AppColors.primary)),
+                      ),
+                      const Text('جارٍ قراءة البطاقة…', textAlign: TextAlign.center, style: AppText.title),
+                      Text('أبقِ البطاقة ثابتة على ظهر الهاتف.', textAlign: TextAlign.center, style: AppText.sm.on(AppColors.muted)),
+                    ]),
+                  ),
+                ),
               ),
-            ),
-            const SizedBox(height: 8),
-            const Text('جارٍ قراءة البطاقة…', textAlign: TextAlign.center, style: AppText.title),
-            Text('أبقِ البطاقة ثابتة على ظهر الهاتف.', textAlign: TextAlign.center, style: AppText.sm.on(AppColors.muted)),
-          ],
+            ]),
+          ),
         ),
       _Step.failed => AppPage(
+          key: key,
           title: 'تسجيل بيع',
           bottom: [
             if (_problem == IdCardProblem.codes)
@@ -164,7 +177,8 @@ class _SaleState extends ConsumerState<_Sale> {
           ],
           children: [
             strip,
-            CenteredMessage(icon: AppIcon.danger, tone: Tone.danger, title: _problem.title, body: _problem.body),
+            const SizedBox(height: 24),
+            CenteredMessage.plain(icon: AppIcon.danger, tone: Tone.danger, title: _problem.title, body: _problem.body),
             NumberedSteps(_problem.checks),
           ],
         ),
@@ -177,7 +191,7 @@ class _SaleState extends ConsumerState<_Sale> {
           card: _card,
           back: _back?.photo,
           onReadAgain: car.onConsignment ? null : () => setState(() => _step = _Step.instructions),
-          onSaved: (id) => context.homeThen('/sales/$id'),
+          onSaved: (id) => context.homeThen('/sales/$id/sent'),
         ),
     };
   }

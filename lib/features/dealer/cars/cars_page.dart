@@ -17,6 +17,7 @@ import '../../../models/enums.dart';
 import '../../../providers.dart';
 import '../dealer_api.dart';
 import '../dealer_providers.dart';
+import 'car_filter_sheet.dart';
 import '../../../core/widgets/search_field.dart';
 
 class CarsPage extends ConsumerStatefulWidget {
@@ -30,6 +31,7 @@ class _CarsPageState extends ConsumerState<CarsPage> {
   CarTab _tab = CarTab.held;
   bool _searching = false;
   String _search = '';
+  CarFilter _filter = const CarFilter();
 
   static const _held = {CarTab.held, CarTab.invoice, CarTab.consignment};
 
@@ -46,10 +48,14 @@ class _CarsPageState extends ConsumerState<CarsPage> {
                   _searching = !_searching;
                   _search = '';
                 })),
+        HeaderButton(AppIcon.filter, label: 'تصفية', dot: !_filter.isEmpty, onPressed: () async {
+          final filter = await showCarFilter(context, _filter);
+          if (filter != null) setState(() => _filter = filter);
+        }),
       ],
       body: PagedList<DealerCar>(
-        key: ValueKey((_tab, _search, version)),
-        load: (page) => ref.read(dealerApiProvider).cars(_tab, page: page, search: _search),
+        key: ValueKey((_tab, _search, _filter, version)),
+        load: (page) => ref.read(dealerApiProvider).cars(_tab, page: page, search: _search, filter: _filter),
         onRefresh: () => ref.invalidate(carCountsProvider),
         header: [
           if (_searching) SearchField(key: const ValueKey('search'), initial: _search, onSearch: (text) => setState(() => _search = text)),
@@ -77,8 +83,8 @@ class _CarsPageState extends ConsumerState<CarsPage> {
         itemBuilder: (car) => CarCard(car),
         empty: CenteredMessage(
           icon: AppIcon.category,
-          title: _search.isEmpty ? 'لا توجد سيارات هنا' : 'لا توجد نتيجة',
-          body: _search.isEmpty ? null : 'تأكد من رقم الشاصي أو آخر 7 خانات منه',
+          title: _search.isEmpty && _filter.isEmpty ? 'لا توجد سيارات هنا' : 'لا توجد نتيجة',
+          body: _search.isNotEmpty ? 'تأكد من رقم الشاصي أو آخر 7 خانات منه' : (_filter.isEmpty ? null : 'غيّر التصفية حتى ترى سيارات أخرى'),
         ),
       ),
     );
@@ -119,7 +125,7 @@ class CarCard extends StatelessWidget {
           ]
         : [
             if (car.days case final days?) days == 0 ? 'اليوم' : dayCount(days) else car.color,
-            car.engineSize ?? car.type,
+            car.engineSize == null ? car.type : engineText(car.engineSize!),
             if (car.invoiceAmount case final amount?) dinars(amount),
           ];
 

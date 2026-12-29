@@ -59,7 +59,7 @@ class _PickCarPageState extends ConsumerState<PickCarPage> {
                 title: car.title,
                 caption: free
                     ? ['لديك ${daysAgo(car.days ?? 0)}', if (amount != null) dinars(amount)].join(' · ')
-                    : 'عليها طلب مفتوح · …${tail(car.chassisNumber)}',
+                    : 'عليها طلب مفتوح · ${shortChassis(car.chassisNumber)}',
                 selected: car.id == _picked,
                 onTap: free ? () => setState(() => _picked = car.id) : null,
               ),

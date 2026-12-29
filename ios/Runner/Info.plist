@@ -26,6 +26,8 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>NSCameraUsageDescription</key>
 	<string>لتصوير السيارات والبطاقة الوطنية وفيديو الجرد من داخل التطبيق</string>
+	<key>FirebaseMessagingInstallationIdEnabled</key>
+	<true/>
 	<key>NFCReaderUsageDescription</key>
 	<string>لقراءة اسم المشتري ورقمه من شريحة البطاقة الوطنية</string>
 	<key>NSLocationWhenInUseUsageDescription</key>

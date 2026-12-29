@@ -42,7 +42,7 @@ class _WarehouseReturnsPageState extends ConsumerState<WarehouseReturnsPage> {
           itemBuilder: (item) => CarRow(
             model: item.model,
             title: '${item.title} · ${item.color}',
-            caption: [?item.dealerName, '…${tail(item.chassisNumber)}'].join(' · '),
+            caption: [?item.dealerName, shortChassis(item.chassisNumber)].join(' · '),
             end: item.status == ReturnStatus.received
                 ? const AppBadge('مستلمة', tone: Tone.success)
                 : const AppBadge('قادمة', tone: Tone.warn),

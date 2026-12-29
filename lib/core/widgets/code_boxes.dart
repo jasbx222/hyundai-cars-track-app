@@ -37,6 +37,7 @@ class CodeBoxes extends StatelessWidget {
           child: Directionality(
             textDirection: TextDirection.ltr,
             child: FittedBox(
+              fit: BoxFit.scaleDown,
               child: Row(mainAxisSize: MainAxisSize.min, spacing: 8, children: [
                 for (var i = 0; i < length; i++)
                   Container(

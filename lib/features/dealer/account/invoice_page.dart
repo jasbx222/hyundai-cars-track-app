@@ -37,6 +37,7 @@ class InvoicePage extends ConsumerWidget {
             if (details.invoice.terms case final terms?) Fact('طريقة البيع', terms.label),
             Fact('المسدد', dinarsWithUnit(details.invoice.paid)),
             Fact('المرتجع', dinarsWithUnit(details.invoice.returned)),
+            if (details.invoice.kind != InvoiceKind.$return) Fact('قيمة السيارات غير المباعة', dinarsWithUnit(details.invoice.unsoldValue)),
             if (details.invoice.originalInvoiceNumber case final original?) Fact('الفاتورة الأصلية', original, ltr: true),
           ]),
           const SizedBox(height: 12),

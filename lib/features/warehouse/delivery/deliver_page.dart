@@ -113,9 +113,6 @@ class _DeliverPageState extends ConsumerState<DeliverPage> {
     final waiting = shipment.value?.waiting ?? const [];
     return AppPage(
       title: 'تأكيد التسليم',
-      actions: [
-        HeaderButton(AppIcon.infoCircle, label: 'تفاصيل التسليم', onPressed: () => context.open('/warehouse/shipments/${widget.shipmentId}')),
-      ],
       bottom: [
         if (waiting.isNotEmpty) AppButton('تعذّر التسليم؟', kind: ButtonKind.ghost, height: 40, onPressed: () async => context.open(_fail)),
       ],
@@ -137,14 +134,14 @@ class _DeliverPageState extends ConsumerState<DeliverPage> {
         CodeBoxes.typed(_code, length: _length, wrong: _problem != null),
         const SizedBox(height: 12),
         ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 22),
+          constraints: const BoxConstraints(minHeight: 18),
           child: Center(
             child: switch (_problem) {
-              final problem? => Row(mainAxisSize: MainAxisSize.min, spacing: 6, children: [
-                  const AppIconView(AppIcon.danger, size: 16, color: AppColors.danger),
+              final problem? => Row(mainAxisSize: MainAxisSize.min, spacing: 4, children: [
+                  const AppIconView(AppIcon.danger, size: 14, color: AppColors.danger),
                   Flexible(child: Text(problem, textAlign: TextAlign.center, style: AppText.caption.on(AppColors.danger))),
                 ]),
-              null when _checking => const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+              null when _checking => const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2)),
               null => const Text('اطلب الرمز من التاجر بعد فحص السيارة', textAlign: TextAlign.center, style: AppText.caption),
             },
           ),
@@ -163,7 +160,6 @@ class _Delivered extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AppPage(
         title: '',
-        showBack: false,
         bottom: [AppButton('العودة للرئيسية', onPressed: () async => context.go('/warehouse'))],
         body: Center(
           child: CenteredMessage(

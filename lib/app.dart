@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/navigation/router.dart';
 import 'core/theme/app_theme.dart';
+import 'features/notifications/push_listener.dart';
 
 class HyundaiTrackApp extends ConsumerWidget {
   const HyundaiTrackApp({super.key});
@@ -16,5 +17,6 @@ class HyundaiTrackApp extends ConsumerWidget {
         supportedLocales: const [Locale('ar')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         routerConfig: ref.watch(routerProvider),
+        builder: (_, child) => PushListener(child: child!),
       );
 }

@@ -50,14 +50,14 @@ void main() {
         ..toggle(Car.fromJson(carJson('c2', '482914')));
       draft.invoiceNumber.text = ' INV-9 ';
       draft.driverName.text = 'حسن علي';
-      draft.cars.first.odometer.text = '1,250';
+      draft.cars.first.odometer.text = '1250';
       draft.cars.first.photos[PhotoKind.front] = XFile.fromData(Uint8List(4), path: 'front.jpg');
       draft.cars.first.photos[PhotoKind.back] = XFile.fromData(Uint8List(4), path: 'back.jpg');
     });
 
     test('prices start from the wholesale price, and one truck fills the driver', () {
       expect(draft.total, 90000000);
-      draft.cars.last.price.text = '44,000,000';
+      draft.cars.last.price.text = '44000000';
       expect(draft.total, 89000000);
       draft.carrier = const Carrier('k1', 'شركة الطريق', [Truck('12345 بغداد', 'كاظم')]);
       expect((draft.driverName.text, draft.truckPlate.text), ('كاظم', '12345 بغداد'));

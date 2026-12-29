@@ -36,7 +36,7 @@ class _ReceiveReturnPageState extends ConsumerState<ReceiveReturnPage> {
   ];
 
   final _form = GlobalKey<FormState>();
-  final _odometer = TextEditingController();
+  final _odometer = DinarsController();
   final _damage = TextEditingController();
   final _photos = <PhotoKind, XFile>{};
   final _uploaded = <XFile, String>{};
@@ -58,7 +58,7 @@ class _ReceiveReturnPageState extends ConsumerState<ReceiveReturnPage> {
       ]);
       await ref
           .read(warehouseApiProvider)
-          .receiveReturn(widget.returnId, odometerKm: DinarsInput.parse(_odometer.text)!, damage: _damage.text, photos: photos);
+          .receiveReturn(widget.returnId, odometerKm: _odometer.amount!, damage: _damage.text, photos: photos);
     });
     if (!done || !mounted) return;
     ref.read(dataVersionProvider.notifier).changed();
@@ -109,13 +109,8 @@ class _ReceiveReturnPageState extends ConsumerState<ReceiveReturnPage> {
             for (final (kind, label) in _shots)
               Expanded(child: PhotoTile(label: label, photo: _photos[kind], onTaken: (photo) => setState(() => _photos[kind] = photo))),
           ]),
-          AppField(
-              label: 'قراءة العداد (كم) *',
-              controller: _odometer,
-              keyboard: TextInputType.number,
-              formatters: const [DinarsInput()],
-              maxLength: 9,
-              validator: (value) => DinarsInput.parse(value) == null ? 'اكتب قراءة العداد' : null),
+          AmountField(
+              label: 'قراءة العداد (كم) *', controller: _odometer, maxDigits: 7, validator: (amount) => amount == null ? 'اكتب قراءة العداد' : null),
           AppField(label: 'وصف الضرر', controller: _damage, hint: 'اختياري', maxLength: 1000, action: TextInputAction.done),
           const Notice('بعد التأكيد تصدر فاتورة الإرجاع', body: 'ينزل المبلغ المتفق عليه من حساب التاجر', tone: Tone.info, icon: AppIcon.infoCircle),
         ],

@@ -44,7 +44,7 @@ class _NewReturnPageState extends ConsumerState<NewReturnPage> {
   final _form = GlobalKey<FormState>();
   final _photos = <String, XFile>{};
   final _uploaded = <XFile, String>{};
-  final _odometer = TextEditingController();
+  final _odometer = DinarsController();
   final _damage = TextEditingController();
   final _otherText = TextEditingController();
   Place? _warehouse;
@@ -74,7 +74,7 @@ class _NewReturnPageState extends ConsumerState<NewReturnPage> {
             warehouseId: _warehouse!.id,
             branchId: _branch?.id,
             reason: _reason == _otherReason ? _otherText.text.trim() : _reason!,
-            odometerKm: DinarsInput.parse(_odometer.text),
+            odometerKm: _odometer.amount,
             damage: _reason == _damageReason ? _damage.text.trim() : null,
             photoFileIds: photos,
           ));
@@ -163,8 +163,7 @@ class _NewReturnPageState extends ConsumerState<NewReturnPage> {
         AppField(label: 'وصف الضرر *', controller: _damage, maxLength: 1000, validator: (value) => value.isEmpty ? 'اكتب ما هو الضرر' : null),
       // Read it from the photo that was just taken.
       if (_photos.containsKey(_odometerShot))
-        AppField(
-            label: 'قراءة العداد (كم)', controller: _odometer, hint: 'اختياري', keyboard: TextInputType.number, formatters: const [DinarsInput()], maxLength: 9),
+        AmountField(label: 'قراءة العداد (كم)', controller: _odometer, hint: 'اختياري', maxDigits: 7),
       const Notice('الإرجاع فاتورة أيضاً', body: 'تحدد الشركة المبلغ المخصوم وتصلك فاتورة الإرجاع', tone: Tone.info, icon: AppIcon.infoCircle),
     ]);
   }

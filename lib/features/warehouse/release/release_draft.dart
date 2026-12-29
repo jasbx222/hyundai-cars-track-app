@@ -2,7 +2,6 @@ import 'package:camera/camera.dart' show XFile;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/files/files_api.dart';
-import '../../../core/format/format.dart';
 import '../../../core/widgets/app_field.dart';
 import '../../../models/car.dart';
 import '../../../models/enums.dart';
@@ -12,16 +11,16 @@ import '../warehouse_api.dart';
 
 /// One car of a release, with its price and its photos.
 class DraftCar {
-  DraftCar(this.car) : price = TextEditingController(text: car.wholesalePrice == null ? '' : dinars(car.wholesalePrice!));
+  DraftCar(this.car) : price = DinarsController(car.wholesalePrice);
 
   final Car car;
-  final TextEditingController price;
-  final odometer = TextEditingController();
+  final DinarsController price;
+  final odometer = DinarsController();
   final photos = <PhotoKind, XFile>{};
   final _uploaded = <XFile, String>{};
   bool _linked = false;
 
-  int get amount => DinarsInput.parse(price.text) ?? 0;
+  int get amount => price.amount ?? 0;
 
   void dispose() {
     price.dispose();
@@ -101,7 +100,7 @@ class ReleaseDraft extends ChangeNotifier {
       driverName: driverName.text.trim(),
       carrierId: _carrier?.id,
       truckPlate: truckPlate.text.trim().isEmpty ? null : truckPlate.text.trim(),
-      cars: [for (final car in cars) (carId: car.car.id, price: car.amount, odometerKm: DinarsInput.parse(car.odometer.text))],
+      cars: [for (final car in cars) (carId: car.car.id, price: car.amount, odometerKm: car.odometer.amount)],
     ));
   }
 

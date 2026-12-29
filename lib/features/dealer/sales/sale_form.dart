@@ -62,7 +62,7 @@ class _SaleFormState extends ConsumerState<SaleForm> {
   late final _nationalId = TextEditingController(text: widget.card?.nationalId ?? _previous?.nationalId);
   late final _phone = TextEditingController(text: _previous?.buyerPhone);
   late final _address = TextEditingController(text: _previous?.buyerAddress);
-  late final _price = TextEditingController(text: switch (_previous?.salePrice) { final price? => dinars(price), null => null });
+  late final _price = DinarsController(_previous?.salePrice);
   late final _offers = <String, String>{for (final offer in _previous?.offers ?? const <SaleOffer>[]) offer.offerId: offer.name};
   XFile? _front;
   late XFile? _back = widget.back;
@@ -111,7 +111,7 @@ class _SaleFormState extends ConsumerState<SaleForm> {
         clientReportedNfc: _locked,
         idFrontFileId: front,
         idBackFileId: back,
-        salePrice: DinarsInput.parse(_price.text),
+        salePrice: _price.amount,
         offerIds: [..._offers.keys],
       );
       final api = ref.read(dealerApiProvider);
@@ -163,13 +163,11 @@ class _SaleFormState extends ConsumerState<SaleForm> {
             AppField(
                 label: 'رقم الهاتف *', controller: _phone, hint: '07701234567', keyboard: TextInputType.phone, ltr: true, maxLength: 20, validator: phoneProblem),
             AppField(label: consignment ? 'عنوان السكن *' : 'عنوان السكن', controller: _address, maxLength: 500, validator: addressProblem),
-            AppField(
+            AmountField(
               label: consignment ? 'سعر البيع (اختياري)' : 'سعر البيع للمشتري (د.ع)',
               controller: _price,
-              keyboard: TextInputType.number,
-              formatters: const [DinarsInput()],
               action: TextInputAction.done,
-              validator: (value) => (DinarsInput.parse(value) ?? 0) > 0 || (consignment && value.isEmpty) ? null : 'اكتب سعر البيع',
+              validator: (amount) => (amount ?? 0) > 0 || (consignment && amount == null) ? null : 'اكتب سعر البيع',
             ),
             if (_locked) const Text('بيانات البطاقة تُقرأ من الشريحة ولا يمكن تعديلها.', style: AppText.caption),
             if (ref.watch(offersProvider).value case final offers? when offers.isNotEmpty || _offers.isNotEmpty) ...[

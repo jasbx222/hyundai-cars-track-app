@@ -74,14 +74,12 @@ class _InvoiceStepState extends ConsumerState<InvoiceStep> {
                 validator: (value) => value.isEmpty ? 'اكتب رقم الفاتورة' : null),
             AppField(label: 'تاريخ البيع · تلقائي', initialValue: day(todayInBaghdad()), readOnly: true),
             for (final item in draft.cars)
-              AppField(
+              AmountField(
                   key: ValueKey(item.car.id),
                   label: '${item.car.model} ${shortChassis(item.car.chassisNumber)} (د.ع)',
                   controller: item.price,
-                  keyboard: TextInputType.number,
-                  formatters: const [DinarsInput()],
-                  onChanged: (_) => draft.changed(),
-                  validator: (_) => item.amount <= 0 ? 'اكتب سعر السيارة' : null),
+                  onChanged: draft.changed,
+                  validator: (amount) => (amount ?? 0) <= 0 ? 'اكتب سعر السيارة' : null),
             PickerField<Carrier>(
               label: 'شركة النقل',
               value: draft.carrier,

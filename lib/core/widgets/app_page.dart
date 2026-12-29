@@ -185,8 +185,10 @@ Future<bool> attempt(BuildContext context, Future<void> Function() action) async
   try {
     await action();
     return true;
-  } on ApiException catch (error) {
-    if (context.mounted) showMessage(context, error.message, tone: Tone.danger);
+  } on Exception catch (error, stack) {
+    // Not an answer of the server, so a part of the phone failed.
+    if (error is! ApiException) FlutterError.reportError(FlutterErrorDetails(exception: error, stack: stack, library: 'hyundai_track'));
+    if (context.mounted) showMessage(context, messageOf(error), tone: Tone.danger);
     return false;
   }
 }

@@ -11,6 +11,7 @@ class MadeUpCamera extends CameraPlatform {
 
   final String photo;
   int photos = 0;
+  int films = 0;
 
   @override
   Future<List<CameraDescription>> availableCameras() async =>
@@ -55,6 +56,18 @@ class MadeUpCamera extends CameraPlatform {
   @override
   Future<XFile> takePicture(int cameraId) async {
     photos++;
+    return XFile(photo);
+  }
+
+  @override
+  Future<void> prepareForVideoRecording() async {}
+
+  @override
+  Future<void> startVideoCapturing(VideoCaptureOptions options) async {}
+
+  @override
+  Future<XFile> stopVideoRecording(int cameraId) async {
+    films++;
     return XFile(photo);
   }
 

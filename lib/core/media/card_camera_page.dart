@@ -115,6 +115,7 @@ class _CardCameraPageState extends State<CardCameraPage> with WidgetsBindingObse
         child: Scaffold(
           backgroundColor: AppColors.black,
           body: SafeArea(
+            minimum: const EdgeInsets.only(bottom: 12),
             child: Column(children: [
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),

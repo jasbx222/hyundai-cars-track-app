@@ -58,7 +58,8 @@ class _RecordPageState extends State<RecordPage> with WidgetsBindingObserver, Ca
   @override
   ResolutionPreset get resolution => ResolutionPreset.medium;
 
-  Duration get _elapsed => _startedAt == null ? Duration.zero : DateTime.now().toUtc().difference(_startedAt!);
+  /// The ticks go on counting when the phone is late with one.
+  Duration get _elapsed => Duration(seconds: _clock?.tick ?? 0);
 
   @override
   Future<void> openCamera() async {
@@ -77,7 +78,7 @@ class _RecordPageState extends State<RecordPage> with WidgetsBindingObserver, Ca
       _clock?.cancel();
       _clock = Timer.periodic(const Duration(seconds: 1), (_) {
         if (_elapsed >= _longest) {
-          _finish();
+          _missing.isEmpty ? _finish() : _giveUp();
         } else if (mounted) {
           setState(() {});
         }
@@ -105,11 +106,20 @@ class _RecordPageState extends State<RecordPage> with WidgetsBindingObserver, Ca
         _seen.add(step);
       });
 
+  List<int> get _missing => [for (var i = 0; i < _steps.length; i++) if (!_seen.contains(i)) i];
+  String get _missingNames => _missing.map((step) => _steps[step].$1).join('، ');
+
   Future<void> _stop() async {
-    final missing = [for (var i = 0; i < _steps.length; i++) if (!_seen.contains(i)) i];
-    if (missing.isEmpty) return _finish();
-    showMessage(context, 'بقي تصوير: ${missing.map((step) => _steps[step].$1).join('، ')}', tone: Tone.danger);
-    _open(missing.first);
+    if (_missing.isEmpty) return _finish();
+    showMessage(context, 'بقي تصوير: $_missingNames', tone: Tone.danger);
+    _open(_missing.first);
+  }
+
+  /// The time is over and a part was never filmed. Such a film would only be rejected, so it is not sent.
+  void _giveUp() {
+    _clock?.cancel();
+    showMessage(context, 'انتهى وقت الفيديو وبقي تصوير: $_missingNames. صوّر من جديد', tone: Tone.danger);
+    Navigator.pop(context);
   }
 
   Future<void> _finish() async {

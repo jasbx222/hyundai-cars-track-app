@@ -28,6 +28,9 @@ mixin CameraHolder<T extends StatefulWidget> on State<T> implements WidgetsBindi
   ResolutionPreset get resolution => ResolutionPreset.high;
   bool get withAudio => false;
 
+  /// Set by a page that also reads the frames.
+  ImageFormatGroup? get frameFormat => null;
+
   @override
   void initState() {
     super.initState();
@@ -54,6 +57,7 @@ mixin CameraHolder<T extends StatefulWidget> on State<T> implements WidgetsBindi
     }
   }
 
+  void onCameraReady(CameraController controller) {}
   void onCameraLost() {}
 
   Future<void> openCamera() async {
@@ -63,10 +67,11 @@ mixin CameraHolder<T extends StatefulWidget> on State<T> implements WidgetsBindi
       final cameras = await availableCameras();
       if (cameras.isEmpty) throw CameraException('noCamera', null);
       final back = cameras.where((camera) => camera.lensDirection == CameraLensDirection.back).firstOrNull ?? cameras.first;
-      controller = CameraController(back, resolution, enableAudio: withAudio, videoBitrate: 2500000);
+      controller = CameraController(back, resolution, enableAudio: withAudio, videoBitrate: 2500000, imageFormatGroup: frameFormat);
       await controller.initialize();
       if (!mounted) return await controller.dispose();
       setState(() => camera = controller);
+      onCameraReady(controller);
     } on Object catch (error) {
       await controller?.dispose();
       if (mounted) setState(() => cameraError = error);
@@ -176,22 +181,7 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver, Ca
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                 child: _photo == null
-                    ? Semantics(
-                        button: true,
-                        label: 'التقاط الصورة',
-                        child: InkResponse(
-                          onTap: camera == null ? null : _take,
-                          child: Container(
-                            width: 72,
-                            height: 72,
-                            padding: const EdgeInsets.all(6),
-                            decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: AppColors.onPrimary, width: 4)),
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(shape: BoxShape.circle, color: camera == null || _taking ? AppColors.muted : AppColors.onPrimary),
-                            ),
-                          ),
-                        ),
-                      )
+                    ? ShutterButton(onPressed: camera == null || _taking ? null : _take)
                     : Row(spacing: 8, children: [
                         Expanded(child: AppButton('استخدام الصورة', kind: ButtonKind.secondary, icon: AppIcon.checkmark, onPressed: () async => Navigator.pop(context, _photo))),
                         Expanded(
@@ -201,6 +191,28 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver, Ca
                       ]),
               ),
             ]),
+          ),
+        ),
+      );
+}
+
+class ShutterButton extends StatelessWidget {
+  const ShutterButton({super.key, required this.onPressed});
+
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: 'التقاط الصورة',
+        child: InkResponse(
+          onTap: onPressed,
+          child: Container(
+            width: 72,
+            height: 72,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: AppColors.onPrimary, width: 4)),
+            child: Container(width: 54, height: 54, decoration: BoxDecoration(shape: BoxShape.circle, color: onPressed == null ? AppColors.muted : AppColors.card)),
           ),
         ),
       );

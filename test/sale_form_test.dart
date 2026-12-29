@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 import 'package:camera/camera.dart' show XFile;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hyundai_track/core/device/id_card_reader.dart';
+import 'package:hyundai_track/core/device/id_card/id_card_reader.dart';
 import 'package:hyundai_track/features/dealer/sales/sale_form.dart';
 import 'package:material_ui/material_ui.dart';
 

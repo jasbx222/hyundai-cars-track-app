@@ -9,6 +9,9 @@
     <!-- Added because of the camera package. The app never reads the files of the phone. -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove" />
     <uses-feature android:name="android.hardware.camera" />
+    <!-- Reads the chip of the national card. Without it the dealer types the name and the number. -->
+    <uses-permission android:name="android.permission.NFC" />
+    <uses-feature android:name="android.hardware.nfc" android:required="false" />
 
     <application
         android:label="هيونداي"

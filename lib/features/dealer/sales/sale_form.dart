@@ -2,7 +2,7 @@ import 'package:camera/camera.dart' show XFile;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/device/id_card_reader.dart';
+import '../../../core/device/id_card/id_card_reader.dart';
 import '../../../core/format/format.dart';
 import '../../../core/refresh.dart';
 import '../../../core/theme/app_theme.dart';
@@ -41,7 +41,7 @@ class SaleForm extends ConsumerStatefulWidget {
   final bool onConsignment;
   final ValueChanged<String> onSaved;
 
-  /// Set when the chip was read. The name and the number are then locked.
+  /// Set when the chip was read. The name and the number are then locked, unless the server would refuse them.
   final IdCard? card;
 
   /// The photo of the back of the card, when it was taken before this page.
@@ -71,7 +71,10 @@ class _SaleFormState extends ConsumerState<SaleForm> {
   final _uploaded = <XFile, String>{};
 
   /// A chip that was read stays read while its name and number stay as they are.
-  bool get _locked => widget.card != null || (_previous?.clientReportedNfc ?? false);
+  late final bool _locked = switch (widget.card) {
+    final card? => nameProblem(card.fullName) == null && nationalIdProblem(card.nationalId) == null,
+    null => _previous?.clientReportedNfc ?? false,
+  };
 
   @override
   void dispose() {
@@ -141,7 +144,7 @@ class _SaleFormState extends ConsumerState<SaleForm> {
               _CardOwner(_name.text, onReadAgain: widget.onReadAgain)
             else
               const Notice('أدخل بيانات المشتري كما في البطاقة',
-                  body: 'لم تُقرأ شريحة البطاقة، وسيظهر للمبيعات أن البيانات مُدخلة يدوياً', icon: AppIcon.infoCircle),
+                  body: 'سيظهر للمبيعات أن الاسم والرقم مُدخلان يدوياً', icon: AppIcon.infoCircle),
             Row(spacing: 8, children: [
               if (consignment)
                 Expanded(child: _scan('وجه الهوية', _front, _previous?.idFrontFileId, (photo) => _front = photo)),

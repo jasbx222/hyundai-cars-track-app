@@ -26,12 +26,18 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>NSCameraUsageDescription</key>
 	<string>لتصوير السيارات والبطاقة الوطنية وفيديو الجرد من داخل التطبيق</string>
+	<key>NFCReaderUsageDescription</key>
+	<string>لقراءة اسم المشتري ورقمه من شريحة البطاقة الوطنية</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>لتسجيل مكان تصوير السيارة في فيديو الجرد</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>الفيديوهات بدون صوت، ولا يستخدم التطبيق الميكروفون</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>com.apple.developer.nfc.readersession.iso7816.select-identifiers</key>
+	<array>
+		<string>A0000002471001</string>
+	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

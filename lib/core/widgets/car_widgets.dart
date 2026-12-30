@@ -147,9 +147,10 @@ class CarStrip extends StatelessWidget {
           border: tone == null ? null : Border.all(color: tone!.rim),
           borderRadius: const BorderRadius.all(AppRadius.card),
         ),
-        child: Row(spacing: 12, children: [
-          Expanded(child: Text(title, style: AppText.label, maxLines: 1, overflow: TextOverflow.ellipsis)),
+        alignment: Alignment.center,
+        child: Ends(
+          Text(title, style: AppText.label, maxLines: 1, overflow: TextOverflow.ellipsis),
           Text(chassis, style: AppText.caption, textDirection: TextDirection.ltr),
-        ]),
+        ),
       );
 }

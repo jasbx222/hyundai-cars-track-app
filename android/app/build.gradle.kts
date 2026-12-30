@@ -1,4 +1,5 @@
 import java.util.Base64
+import java.util.Properties
 
 plugins {
     id("com.android.application")
@@ -11,6 +12,11 @@ val dartDefines: Map<String, String> = (project.findProperty("dart-defines") as 
     .split(",").filter { it.isNotEmpty() }
     .map { String(Base64.getDecoder().decode(it)) }
     .associate { it.substringBefore("=") to it.substringAfter("=") }
+
+// The company's key, described in the README. A phone takes a new version as an update only when both carry the same key.
+val companyKey = Properties().apply {
+    rootProject.file("key.properties").takeIf { it.exists() }?.reader()?.use { load(it) }
+}
 
 android {
     namespace = "iq.hyundai.hyundai_track"
@@ -53,10 +59,21 @@ android {
         ).forEach { (resource, define) -> dartDefines[define]?.takeIf { it.isNotEmpty() }?.let { resValue("string", resource, it) } }
     }
 
+    signingConfigs {
+        if (companyKey.isNotEmpty()) {
+            create("company") {
+                storeFile = rootProject.file(companyKey.getProperty("storeFile"))
+                storePassword = companyKey.getProperty("storePassword")
+                keyAlias = companyKey.getProperty("keyAlias")
+                keyPassword = companyKey.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // Test signing only. A store release needs the company's own key, kept outside the repository.
-            signingConfig = signingConfigs.getByName("debug")
+            // Without the company's key the build is for trying only: another computer signs with another key.
+            signingConfig = signingConfigs.findByName("company") ?: signingConfigs.getByName("debug")
         }
     }
 }

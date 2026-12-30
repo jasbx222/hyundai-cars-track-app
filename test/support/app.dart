@@ -36,3 +36,13 @@ Future<void> showPage(WidgetTester tester, FakeServer server, Widget page, {Stri
   ));
   await tester.pumpAndSettle();
 }
+
+/// Lets the camera, the reading of a picture and the chip do their real work until [shown] appears.
+Future<void> waitFor(WidgetTester tester, Finder shown) async {
+  for (var i = 0; i < 100 && shown.evaluate().isEmpty; i++) {
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+  expect(shown, findsOneWidget);
+  await tester.pump(const Duration(seconds: 1));
+}

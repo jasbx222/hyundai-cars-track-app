@@ -29,6 +29,19 @@ jobs:
           git clone --quiet --depth 1 --branch 3.50.4 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
       - run: flutter pub get --enforce-lockfile
+      - name: Company key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+          PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          # Without it the APK is signed with a key made for this run, and phones refuse it as an update of an older one.
+          if [ -z "$KEYSTORE" ]; then
+            echo "SIGNED_WITH=a key for trying only: remove the older version before installing" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          echo "$KEYSTORE" | base64 -d > android/company.jks
+          printf 'storeFile=company.jks\nstorePassword=%s\nkeyAlias=hyundai\nkeyPassword=%s\n' "$PASSWORD" "$PASSWORD" > android/key.properties
+          echo "SIGNED_WITH=the key of the company" >> "$GITHUB_ENV"
       - name: Build APK
         env:
           INPUT_API_URL: ${{ inputs.api_url }}
@@ -46,7 +59,7 @@ jobs:
           case "$API_URL" in https://*) ;; *) echo "::error::API_URL must start with https://"; exit 1 ;; esac
           echo "Building with API_URL=$API_URL"
           echo "API_URL=$API_URL" >> "$GITHUB_ENV"
-          flutter build apk --release --dart-define=API_URL="$API_URL" $FIREBASE
+          flutter build apk --release --build-number="$GITHUB_RUN_NUMBER" --dart-define=API_URL="$API_URL" $FIREBASE
           cp build/app/outputs/flutter-apk/app-release.apk hyundai-track.apk
       - name: Publish release
         env:
@@ -60,7 +73,7 @@ jobs:
           fi
           NOTES="Android build of version $VERSION from commit ${GITHUB_SHA::7}.
           Server: $API_URL
-          Signed with the debug (test) key: fine for installing on phones, not for the Play Store."
+          Signed with $SIGNED_WITH."
           gh release create "$TAG" hyundai-track.apk \
             --target "$GITHUB_SHA" \
             --title "Hyundai Track $TAG" \

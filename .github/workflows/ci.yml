@@ -2,6 +2,7 @@ name: CI
 on:
   push:
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -17,8 +18,10 @@ jobs:
       - run: flutter analyze
       - run: flutter test
 
-  # Shows that the iPhone version builds. Installing it on a phone needs the signing of the company's Apple account.
+  # Shows that the iPhone version builds. Only when started by hand, as the work is on Android for now.
+  # Installing it on a phone needs the signing of the company's Apple account.
   ios:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4

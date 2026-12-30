@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:camera_platform_interface/camera_platform_interface.dart';
 import 'package:eid_nfc/eid_nfc.dart' show NfcAvailability;
 import 'package:flutter_test/flutter_test.dart';
@@ -14,46 +12,33 @@ import 'support/made_up_card.dart';
 
 /// The small app that only reads a card, with a made-up card on a made-up phone.
 void main() {
-  late File photo;
-
-  setUp(() {
-    // The trial deletes the photo, so it gets a copy.
-    photo = File('test/support/id_card_back.jpg').copySync('${Directory.systemTemp.createTempSync('card').path}/back.jpg');
-    CameraPlatform.instance = MadeUpCamera(photo.path);
-  });
-  tearDown(() => photo.parent.deleteSync(recursive: true));
-
-  Future<void> waitFor(WidgetTester tester, Finder shown) async {
-    for (var i = 0; i < 100 && shown.evaluate().isEmpty; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
-    }
-    await tester.pump(const Duration(seconds: 1));
-    expect(shown, findsOneWidget);
-  }
+  late MadeUpCamera camera;
+  setUp(() => CameraPlatform.instance = camera = MadeUpCamera('test/support/id_card_back.jpg'));
 
   Future<void> read(WidgetTester tester, MadeUpPhone phone, Finder shown) async {
     await showPage(tester, FakeServer(), CardTrialPage(NfcIdCardReader(driver: phone, pause: Duration.zero)));
     await tester.tap(find.text('فتح الكاميرا'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
     await waitFor(tester, shown);
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
   }
 
   testWidgets('shows what the chip holds and keeps no photo', (tester) async {
     await read(tester, MadeUpPhone([MadeUpCard()]), find.text('علي حسن كاظم'));
     expect(find.text('199012345678'), findsOneWidget);
-    expect(photo.existsSync(), isFalse);
+    expect((camera.photos, camera.taken.single.existsSync()), (1, false));
   });
 
   testWidgets('says where a reading stopped, without what is on the card, and reads again without the photo', (tester) async {
     await read(tester, MadeUpPhone([for (var i = 0; i < 3; i++) MadeUpCard()..staysFor = 5, MadeUpCard()]), find.text('نسخ السبب التقني'));
     final report = tester.widget<SelectableText>(find.byType(SelectableText)).data!;
     expect(report, allOf(contains('problem: chip'), contains('stopped at'), isNot(contains('199012345678')), isNot(contains('علي'))));
-    await tester.tap(find.text('إعادة القراءة'));
+    await tester.tap(find.text('إعادة المحاولة'));
     await waitFor(tester, find.text('علي حسن كاظم'));
   });
 
-  testWidgets('says when the phone has no NFC', (tester) async {
-    await read(tester, MadeUpPhone([], nfc: NfcAvailability.notSupported), find.text('هذا الهاتف بلا NFC'));
+  testWidgets('says when the phone has no NFC, as there is nothing to type', (tester) async {
+    await read(tester, MadeUpPhone([], nfc: NfcAvailability.notSupported), find.text('لا يوجد NFC في هذا الهاتف'));
+    expect(find.text('إدخال البيانات يدوياً'), findsNothing);
   });
 }

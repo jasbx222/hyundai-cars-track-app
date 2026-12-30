@@ -135,7 +135,7 @@ class MadeUpPhone implements NfcDriver {
   MadeUpPhone(this.cards, {this.nfc = NfcAvailability.available, this.waitsForever = false});
 
   final List<MadeUpCard> cards;
-  final NfcAvailability nfc;
+  NfcAvailability nfc;
 
   /// No card comes until the reading is cancelled.
   final bool waitsForever;

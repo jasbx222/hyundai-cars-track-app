@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/device/id_card/id_card_reader.dart';
 import '../../../core/format/format.dart';
+import '../../../core/media/photo_files.dart';
 import '../../../core/refresh.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_button.dart';
@@ -117,7 +118,9 @@ class _SaleFormState extends ConsumerState<SaleForm> {
       final api = ref.read(dealerApiProvider);
       id == null ? id = await api.submitSale(input) : await api.correctSale(id!, input);
     });
-    if (!sent || !mounted) return;
+    if (!sent) return;
+    deletePhotos([_front, _back]);
+    if (!mounted) return;
     ref.read(dataVersionProvider.notifier).changed();
     widget.onSaved(id!);
   }

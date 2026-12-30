@@ -56,12 +56,14 @@ class _ReturnCard extends StatelessWidget {
         Row(spacing: 12, children: [
           CarPictureBox.wide(item.model),
           Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(item.title, style: AppText.label),
-              Text('أُرسل ${dayOf(item.requestedAt)}', style: AppText.caption),
-            ]),
+            child: Ends(
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(item.title, style: AppText.label),
+                Text('أُرسل ${dayOf(item.requestedAt)}', style: AppText.caption),
+              ]),
+              AppBadge(label, tone: tone),
+            ),
           ),
-          AppBadge(label, tone: tone),
         ]),
         if (item.agreedAmount case final amount? when item.invoiceKind != InvoiceKind.consignment) _AgreedAmount(amount, item.status),
       ]),

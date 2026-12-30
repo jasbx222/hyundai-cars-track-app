@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -17,6 +18,19 @@ class HyundaiTrackApp extends ConsumerWidget {
         supportedLocales: const [Locale('ar')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         routerConfig: ref.watch(routerProvider),
-        builder: (_, child) => PushListener(child: child!),
+        builder: (_, child) => SystemBars(child: PushListener(child: child!)),
+      );
+}
+
+/// Dark icons in the bars of the phone, for the light pages. A dark page asks for light ones itself.
+class SystemBars extends StatelessWidget {
+  const SystemBars({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => AnnotatedRegion(
+        value: SystemUiOverlayStyle.dark.copyWith(statusBarColor: const Color(0x00000000), systemNavigationBarColor: const Color(0x00000000)),
+        child: child,
       );
 }

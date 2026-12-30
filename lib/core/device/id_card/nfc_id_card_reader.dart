@@ -2,6 +2,7 @@ import 'package:eid_icao/eid_icao.dart';
 import 'package:eid_nfc/eid_nfc.dart';
 import 'package:flutter/foundation.dart';
 
+import '../phone.dart';
 import 'card_codes.dart';
 import 'chip_files.dart';
 import 'id_card_reader.dart';
@@ -34,6 +35,15 @@ class NfcIdCardReader implements IdCardReader {
 
   @override
   Future<IdCard> read(CardBack back, {required ValueChanged<double> onProgress}) async {
+    Phone.keepAwake();
+    try {
+      return await _read(back, onProgress);
+    } finally {
+      Phone.letSleep();
+    }
+  }
+
+  Future<IdCard> _read(CardBack back, ValueChanged<double> onProgress) async {
     final reading = ++_reading;
     final String? codes;
     try {

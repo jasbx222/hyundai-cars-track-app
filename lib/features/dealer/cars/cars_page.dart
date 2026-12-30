@@ -150,7 +150,8 @@ class CarCard extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 alignment: Alignment.center,
                 decoration: const BoxDecoration(color: AppColors.inset, borderRadius: BorderRadius.all(AppRadius.control)),
-                child: Text(fact, style: AppText.caption.on(AppColors.fg), maxLines: 1, overflow: TextOverflow.ellipsis),
+                // Smaller letters rather than half a price.
+                child: FittedBox(fit: BoxFit.scaleDown, child: Text(fact, style: AppText.caption.on(AppColors.fg), maxLines: 1)),
               ),
             ),
         ]),

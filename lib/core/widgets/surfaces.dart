@@ -62,6 +62,28 @@ class Notice extends StatelessWidget {
       );
 }
 
+/// Two things at the ends of a row. On a small phone, or with large letters, the second goes to its own line instead of
+/// squeezing the first.
+class Ends extends StatelessWidget {
+  const Ends(this.first, this.second, {super.key, this.spacing = 12});
+
+  final Widget first;
+  final Widget second;
+  final double spacing;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: double.infinity,
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: spacing,
+          runSpacing: 4,
+          children: [first, second],
+        ),
+      );
+}
+
 /// A label with its value at the other end of the row. Put them in a [FactCard].
 class Fact extends StatelessWidget {
   const Fact(this.label, this.value, {super.key, this.color, this.ltr = false});
@@ -73,15 +95,19 @@ class Fact extends StatelessWidget {
   /// For chassis numbers and phone numbers, which read left to right.
   final bool ltr;
 
+  /// Amounts, numbers and dates. They have to stay in one piece, while a longer text may take several lines beside its label.
+  static const _short = 24;
+
   @override
-  Widget build(BuildContext context) => MergeSemantics(
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, spacing: 12, children: [
-          Text(label, style: AppText.sm.on(AppColors.muted)),
-          Expanded(
-            child: Text(value, textAlign: TextAlign.left, textDirection: ltr ? TextDirection.ltr : null, style: AppText.label.on(color ?? AppColors.fg)),
-          ),
-        ]),
-      );
+  Widget build(BuildContext context) {
+    final label = Text(this.label, style: AppText.sm.on(AppColors.muted));
+    final value = Text(this.value, textAlign: TextAlign.left, textDirection: ltr ? TextDirection.ltr : null, style: AppText.label.on(color ?? AppColors.fg));
+    return MergeSemantics(
+      child: this.value.length <= _short
+          ? Ends(label, value)
+          : Row(crossAxisAlignment: CrossAxisAlignment.start, spacing: 12, children: [label, Expanded(child: value)]),
+    );
+  }
 }
 
 /// Facts with a line between them.

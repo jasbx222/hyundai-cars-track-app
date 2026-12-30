@@ -226,15 +226,14 @@ class InvoiceCard extends StatelessWidget {
       onTap: onTap,
       rim: invoice.isOverdue ? Tone.danger.rim : AppColors.rim,
       child: Column(spacing: 8, children: [
-        Row(spacing: 8, children: [
-          Expanded(
-            child: Row(spacing: 8, children: [
-              Flexible(child: Text(invoice.number, textDirection: TextDirection.ltr, style: AppText.section, maxLines: 1, overflow: TextOverflow.ellipsis)),
-              AppBadge(kind, tone: kindTone),
-            ]),
-          ),
+        Ends(
+          Row(mainAxisSize: MainAxisSize.min, spacing: 8, children: [
+            Flexible(child: Text(invoice.number, textDirection: TextDirection.ltr, style: AppText.section, maxLines: 1, overflow: TextOverflow.ellipsis)),
+            AppBadge(kind, tone: kindTone),
+          ]),
           AppBadge(label, tone: tone),
-        ]),
+          spacing: 8,
+        ),
         FactRows(compact: true, [
           Fact('التاريخ', day(invoice.issueDate)),
           Fact('الإجمالي', invoice.total == 0 ? '—' : dinars(invoice.total)),

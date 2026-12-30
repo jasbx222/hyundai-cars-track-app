@@ -1,5 +1,6 @@
 import 'package:camera_platform_interface/camera_platform_interface.dart';
 import 'package:eid_nfc/eid_nfc.dart' show NfcAvailability;
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hyundai_track/core/device/id_card/nfc_id_card_reader.dart';
 import 'package:hyundai_track/features/dealer/sales/sell_page.dart';
@@ -16,7 +17,13 @@ void main() {
   late FakeServer server;
   late MadeUpCamera camera;
 
+  /// What the app asked of Android.
+  late List<(String, Object?)> asked;
+
   setUp(() {
+    asked = [];
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(const MethodChannel('iq.hyundai.hyundai_track/phone'), (call) async => asked.add((call.method, call.arguments)));
     CameraPlatform.instance = camera = MadeUpCamera('test/support/id_card_back.jpg');
     server = FakeServer()
       ..reply('GET dealer/offers', <Object>[])
@@ -37,16 +44,6 @@ void main() {
         'log': {'movements': <Object>[]},
       });
   });
-
-  /// Lets the camera, the reading of the picture and the chip do their real work until [shown] appears.
-  Future<void> waitFor(WidgetTester tester, Finder shown) async {
-    for (var i = 0; i < 100 && shown.evaluate().isEmpty; i++) {
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    expect(shown, findsOneWidget);
-    await tester.pump(const Duration(seconds: 1));
-  }
 
   Future<void> sell(WidgetTester tester, MadeUpPhone phone) async {
     await showPage(tester, server, const SellPage('car-1'),
@@ -92,7 +89,44 @@ void main() {
     expect(find.widgetWithText(TextFormField, 'الاسم الثلاثي *'), findsOneWidget);
   });
 
-  testWidgets('NFC that is switched off is asked for, and typing stays possible', (tester) async {
+  testWidgets('a card that the phone does not find gets a hint about its place', (tester) async {
+    await sell(tester, MadeUpPhone([], waitsForever: true));
+    await waitFor(tester, find.text('أبقِ البطاقة ثابتة على ظهر الهاتف.'));
+    await tester.pump(const Duration(seconds: 8));
+    expect(find.text('لم يجد الهاتف البطاقة بعد. حرّكها ببطء من أعلى ظهر الهاتف إلى وسطه.'), findsOneWidget);
+  });
+
+  testWidgets('NFC is switched on in the settings of the phone, and the reading goes on by itself', (tester) async {
+    final phone = MadeUpPhone([MadeUpCard()], nfc: NfcAvailability.disabled);
+    await sell(tester, phone);
+    await waitFor(tester, find.text('NFC مطفأ في الهاتف'));
+    await tester.tap(find.text('فتح إعدادات NFC'));
+    expect(asked.last, ('openNfcSettings', null));
+
+    void leaveAndReturn() {
+      for (final state in const [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused,
+        AppLifecycleState.hidden, AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+    }
+
+    leaveAndReturn();
+    await tester.pumpAndSettle();
+    expect(find.text('NFC مطفأ في الهاتف'), findsOneWidget);
+
+    phone.nfc = NfcAvailability.available;
+    leaveAndReturn();
+    await waitFor(tester, find.text('من البطاقة الوطنية'));
+    expect(camera.photos, 1);
+  });
+
+  testWidgets('the screen stays on from the camera to the end of the reading', (tester) async {
+    await sell(tester, MadeUpPhone([MadeUpCard()]));
+    await waitFor(tester, find.text('من البطاقة الوطنية'));
+    expect(asked, [('keepScreenOn', true), ('keepScreenOn', false)]);
+  });
+
+  testWidgets('NFC that is switched off does not stop the sale', (tester) async {
     await sell(tester, MadeUpPhone([], nfc: NfcAvailability.disabled));
     await waitFor(tester, find.text('NFC مطفأ في الهاتف'));
     await tester.tap(find.text('إدخال البيانات يدوياً'));

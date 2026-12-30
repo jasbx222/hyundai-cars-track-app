@@ -1,16 +1,21 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:camera_platform_interface/camera_platform_interface.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 /// A back camera that sees one picture, and gives its frames as an iPhone does.
 class MadeUpCamera extends CameraPlatform {
   MadeUpCamera(this.photo);
 
   final String photo;
-  int photos = 0;
+
+  /// The photos taken, each in a file of its own, as a real camera leaves them.
+  final taken = <File>[];
+  int get photos => taken.length;
   int films = 0;
 
   @override
@@ -55,8 +60,10 @@ class MadeUpCamera extends CameraPlatform {
 
   @override
   Future<XFile> takePicture(int cameraId) async {
-    photos++;
-    return XFile(photo);
+    final folder = Directory.systemTemp.createTempSync('camera');
+    addTearDown(() => folder.deleteSync(recursive: true));
+    taken.add(File(photo).copySync('${folder.path}/photo.jpg'));
+    return XFile(taken.last.path);
   }
 
   @override

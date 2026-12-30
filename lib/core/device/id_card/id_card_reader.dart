@@ -22,6 +22,8 @@ class CardBack {
 enum NfcState { ready, switchedOff, missing }
 
 enum IdCardProblem {
+  /// The phone has no NFC.
+  missing,
   switchedOff,
 
   /// The printed lines cannot be read in the photo, or they belong to another card.

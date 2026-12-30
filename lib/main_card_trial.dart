@@ -1,26 +1,23 @@
-import 'dart:async';
-import 'dart:io';
-
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'core/device/id_card/card_codes.dart';
+import 'app.dart';
 import 'core/device/id_card/id_card_reader.dart';
 import 'core/device/id_card/nfc_id_card_reader.dart';
-import 'core/media/card_camera_page.dart';
+import 'core/media/photo_files.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/app_button.dart';
 import 'core/widgets/app_icon.dart';
 import 'core/widgets/app_page.dart';
-import 'core/widgets/form_parts.dart';
 import 'core/widgets/surfaces.dart';
-import 'features/dealer/sales/card_problem.dart';
+import 'features/dealer/sales/card_steps.dart';
 
-/// A small app that only reads a national card, to try real cards and phones before the server is there.
-/// It has no server and no sign-in, and keeps nothing.
+/// A small app that only reads a national card, with the same screens as the sale, to try real cards and phones before the
+/// server is there. It has no server and no sign-in, and keeps nothing.
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  deleteOldPhotos();
   runApp(MaterialApp(
     title: 'تجربة الهوية',
     debugShowCheckedModeBanner: false,
@@ -28,6 +25,7 @@ void main() {
     locale: const Locale('ar'),
     supportedLocales: const [Locale('ar')],
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
+    builder: (_, child) => SystemBars(child: child!),
     home: CardTrialPage(NfcIdCardReader()),
   ));
 }
@@ -41,125 +39,76 @@ class CardTrialPage extends StatefulWidget {
   State<CardTrialPage> createState() => _CardTrialPageState();
 }
 
-enum _Step { start, reading, read, failed, missing }
-
 class _CardTrialPageState extends State<CardTrialPage> {
-  _Step _step = _Step.start;
-  CardBack? _back;
-  double _progress = 0;
+  late final _reader = _TrialReader(widget.reader);
   IdCard? _card;
-  IdCardReadingFailed _failure = const IdCardReadingFailed();
+
+  @override
+  Widget build(BuildContext context) {
+    final card = _card;
+    if (card == null) {
+      return CardSteps(
+        reader: _reader,
+        title: 'تجربة قراءة الهوية',
+        header: const Notice('للتجربة فقط', body: 'لا يُرسل ولا يُحفظ أي شيء من الهوية', tone: Tone.info, icon: AppIcon.infoCircle),
+        onRead: (card, _) => setState(() => _card = card),
+        failureDetails: (failure) => _Report('problem: ${failure.problem.name}\ntime: ${_reader.seconds} s\n${failure.detail ?? ''}'.trim()),
+      );
+    }
+    return AppPage(
+      title: 'قُرئت البطاقة',
+      bottom: [AppButton('تجربة بطاقة ثانية', icon: AppIcon.scan, onPressed: () async => setState(() => _card = null))],
+      children: [
+        Notice('اكتملت القراءة خلال ${_reader.seconds} ثانية', body: 'تأكد أن الاسم والرقم مثل المكتوب على البطاقة', tone: Tone.success, icon: AppIcon.checkCircle),
+        Text(card.fullName, style: AppText.title),
+        Text(card.nationalId, textDirection: TextDirection.ltr, textAlign: TextAlign.right, style: AppText.title),
+      ],
+    );
+  }
+}
+
+/// What to send to whoever repairs the reader. Nothing of the person is in it.
+class _Report extends StatelessWidget {
+  const _Report(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 12, children: [
+        const Text('السبب التقني (بدون أي معلومة من البطاقة)', style: AppText.label),
+        SelectableText(text, textDirection: TextDirection.ltr, style: AppText.caption),
+        AppButton('نسخ السبب التقني', kind: ButtonKind.secondary, onPressed: () async {
+          await Clipboard.setData(ClipboardData(text: text));
+          if (context.mounted) showMessage(context, 'نُسخ');
+        }),
+      ]);
+}
+
+/// Measures the reading and deletes the photo after it: only the printed lines are needed to try again.
+class _TrialReader implements IdCardReader {
+  _TrialReader(this._reader);
+
+  final IdCardReader _reader;
   final _watch = Stopwatch();
 
-  /// Grows with every new reading, so the end of a cancelled one is ignored.
-  int _reading = 0;
+  String get seconds => (_watch.elapsedMilliseconds / 1000).toStringAsFixed(1);
 
-  Future<void> _openCamera() async {
-    final nfc = await widget.reader.state();
-    if (!mounted) return;
-    if (nfc == NfcState.missing) return setState(() => _step = _Step.missing);
-    final back = await takeCardBack(context);
-    if (back == null) return;
-    String? codes;
-    try {
-      codes = back.codes ?? await cardCodesInPhoto(back.photo);
-    } finally {
-      // Only the lines are needed from here on.
-      unawaited(File(back.photo.path).delete().then<void>((_) {}, onError: (_) {}));
-    }
-    if (!mounted) return;
-    if (codes == null) return _fail(const IdCardReadingFailed(IdCardProblem.codes));
-    _back = CardBack(back.photo, codes: codes);
-    await _read();
-  }
+  @override
+  Future<NfcState> state() => _reader.state();
 
-  Future<void> _read() async {
-    final reading = ++_reading;
-    bool current() => mounted && reading == _reading;
-    final nfc = await widget.reader.state();
-    if (!current()) return;
-    if (nfc == NfcState.switchedOff) return _fail(const IdCardReadingFailed(IdCardProblem.switchedOff));
-    setState(() {
-      _progress = 0;
-      _step = _Step.reading;
-    });
+  @override
+  Future<IdCard> read(CardBack back, {required ValueChanged<double> onProgress}) async {
     _watch
       ..reset()
       ..start();
     try {
-      final card = await widget.reader.read(_back!, onProgress: (value) {
-        if (current()) setState(() => _progress = value);
-      });
-      if (!current()) return;
-      setState(() {
-        _card = card;
-        _step = _Step.read;
-      });
-    } on IdCardReadingFailed catch (failure) {
-      if (current()) _fail(failure);
+      return await _reader.read(back, onProgress: onProgress);
     } finally {
       _watch.stop();
+      await deletePhotos([back.photo]);
     }
   }
 
-  void _fail(IdCardReadingFailed failure) => setState(() {
-        _failure = failure;
-        _step = _Step.failed;
-      });
-
-  Future<void> _cancel() async {
-    _reading++;
-    setState(() => _step = _Step.start);
-    await widget.reader.cancel();
-  }
-
-  String get _seconds => (_watch.elapsedMilliseconds / 1000).toStringAsFixed(1);
-
-  /// What to send to whoever repairs the reader. Nothing of the person is in it.
-  String get _report => 'problem: ${_failure.problem.name}\ntime: $_seconds s\n${_failure.detail ?? ''}'.trim();
-
   @override
-  Widget build(BuildContext context) {
-    final key = ValueKey(_step);
-    AppButton camera(String label, {ButtonKind kind = ButtonKind.primary}) => AppButton(label, kind: kind, icon: AppIcon.scan, onPressed: _openCamera);
-    return switch (_step) {
-      _Step.start => AppPage(key: key, title: 'تجربة قراءة الهوية', bottom: [camera('فتح الكاميرا')], children: const [
-          Notice('للتجربة فقط', body: 'لا يُرسل ولا يُحفظ أي شيء من الهوية', tone: Tone.info, icon: AppIcon.infoCircle),
-          NumberedSteps(['شغّل NFC من إعدادات الهاتف', 'صوّر ظهر البطاقة الوطنية', 'قرّب البطاقة من أعلى ظهر الهاتف', 'لا تحرّكها حتى تكتمل القراءة']),
-        ]),
-      _Step.reading => AppPage(
-          key: key,
-          title: 'تجربة قراءة الهوية',
-          bottom: [AppButton('إلغاء', kind: ButtonKind.destructive, icon: AppIcon.closeX, onPressed: _cancel)],
-          children: [
-            const SizedBox(height: 80),
-            Text('${(_progress * 100).round()}%', textAlign: TextAlign.center, style: AppText.figure.on(AppColors.primary)),
-            LinearProgressIndicator(value: _progress),
-            const Text('قرّب البطاقة من أعلى ظهر الهاتف', textAlign: TextAlign.center, style: AppText.title),
-          ],
-        ),
-      _Step.read => AppPage(key: key, title: 'قُرئت البطاقة', bottom: [
-          camera('تجربة بطاقة ثانية')
-        ], children: [
-          Notice('اكتملت القراءة خلال $_seconds ثانية', body: 'تأكد أن الاسم والرقم مثل المكتوب على البطاقة', tone: Tone.success, icon: AppIcon.checkCircle),
-          Text(_card!.fullName, style: AppText.title),
-          Text(_card!.nationalId, textDirection: TextDirection.ltr, textAlign: TextAlign.right, style: AppText.title),
-        ]),
-      _Step.failed => AppPage(key: key, title: 'لم تُقرأ البطاقة', bottom: [
-          if (_failure.problem != IdCardProblem.codes) AppButton('إعادة القراءة', icon: AppIcon.refreshRight, onPressed: _read),
-          camera('إعادة التصوير', kind: _failure.problem == IdCardProblem.codes ? ButtonKind.primary : ButtonKind.secondary),
-        ], children: [
-          Notice(_failure.problem.title, body: _failure.problem.body, tone: Tone.danger),
-          NumberedSteps(_failure.problem.checks),
-          const Text('السبب التقني (بدون أي معلومة من البطاقة)', style: AppText.label),
-          SelectableText(_report, textDirection: TextDirection.ltr, style: AppText.caption),
-          AppButton('نسخ السبب التقني', kind: ButtonKind.secondary, onPressed: () async {
-            await Clipboard.setData(ClipboardData(text: _report));
-            if (context.mounted) showMessage(context, 'نُسخ');
-          }),
-        ]),
-      _Step.missing => AppPage(
-          key: key, title: 'لا يوجد NFC', bottom: [camera('إعادة المحاولة')], children: const [Notice('هذا الهاتف بلا NFC', body: 'جرّب من هاتف فيه NFC', tone: Tone.danger)]),
-    };
-  }
+  Future<void> cancel() => _reader.cancel();
 }
